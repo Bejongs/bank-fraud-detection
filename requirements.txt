@@ -1,0 +1,11 @@
+# Python 3.12 (64-bit). Versi utama mengikuti environment smoke test.
+streamlit==1.69.0
+altair==6.4.0
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.7.0
+joblib==1.5.3
+xgboost==3.4.1
+tensorflow-cpu==2.22.1; platform_system == "Linux"
+tensorflow>=2.19,<3; platform_system != "Linux"
+keras==3.13.2

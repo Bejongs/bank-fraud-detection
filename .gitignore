@@ -1,0 +1,27 @@
+# Data source besar: unduh dari tautan README, simpan untuk training lokal saja.
+Kode/Base.csv
+Base.csv
+
+# Python / IDE / OS
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Rahasia & data pribadi
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Hasil eksperimen tambahan boleh dipilih dan dikomit setelah diverifikasi.
+Kode/tuning_results/
+
+# Hasil training ulang lokal sebelum dipromosikan (artifacts/ aktif tetap dikomit).
+artifacts_tuned/
+artifacts_retrained/
+artifacts_backup*/

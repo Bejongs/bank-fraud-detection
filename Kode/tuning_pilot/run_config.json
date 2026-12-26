@@ -1,0 +1,21 @@
+{
+  "dataset": "Base.csv",
+  "dataset_rows": 1000000,
+  "seed": 42,
+  "training_rows": 100000,
+  "full_training_rows": 700000,
+  "validation_rows": 100000,
+  "testing_rows": 200000,
+  "subset_experiment": true,
+  "max_estimators": 150,
+  "selection": "AP validation",
+  "threshold_selection": "F1 validation",
+  "note": "Eksperimen tambahan; tidak mengganti model atau metrik deployment.",
+  "library_versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.7.0",
+    "xgboost": "3.4.1"
+  },
+  "dataset_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809"
+}

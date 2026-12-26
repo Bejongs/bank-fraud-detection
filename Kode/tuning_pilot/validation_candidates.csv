@@ -1,0 +1,4 @@
+Candidate,max_depth,learning_rate,min_child_weight,reg_lambda,best_iteration,AP validation,F1 validation,Threshold validation
+Shallower + regularization,4,0.07,3,2.0,143,0.1539760976055905,0.22547332185886404,0.12087994813919067
+Deeper + regularization,8,0.035,3,3.0,143,0.15107432997828432,0.2221276595744681,0.1125451996922493
+Baseline config,6,0.05,1,1.0,83,0.14652879495761278,0.21782178217821782,0.11979769170284271
