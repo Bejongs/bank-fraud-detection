@@ -1,4 +1,6 @@
-# Bank Fraud Detection
+# Bank Fraud Detection — UAP Machine Learning
+
+[**Live Demo (Streamlit)**](https://bank-fraud-detection-ml.streamlit.app) · [Repository GitHub](https://github.com/Bejongs/bank-fraud-detection)
 
 Prototipe web UAP Machine Learning bertema **Economy** untuk demonstrasi klasifikasi fraud pembukaan rekening bank menggunakan Feedforward Neural Network (FNN) dan XGBoost.
 
@@ -89,7 +91,14 @@ File `Base.csv` dan notebook tidak diperlukan untuk menjalankan web. ZIP distrib
 
 ## Instalasi dan menjalankan (Windows / VS Code)
 
-Rekomendasi Python 3.12 64-bit. Buka folder project di VS Code, lalu jalankan perintah dari terminal PowerShell di folder utama project.
+Rekomendasi Python 3.12 64-bit. Jika belum memiliki salinan repository, clone terlebih dahulu:
+
+```powershell
+git clone https://github.com/Bejongs/bank-fraud-detection.git
+cd bank-fraud-detection
+```
+
+Buka folder project di VS Code, lalu jalankan perintah dari terminal PowerShell di folder utama project.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -199,12 +208,9 @@ git commit -m "Build Streamlit fraud classification demo"
 
 Pastikan `Base.csv` dan file lokal lainnya tidak masuk daftar staging sebelum commit.
 
-**GitHub:** (isi URL repo setelah push)
+**GitHub:** [https://github.com/Bejongs/bank-fraud-detection](https://github.com/Bejongs/bank-fraud-detection)
 
-**Live demo:** (isi link setelah deployment berhasil)
+**Live demo:** [https://bank-fraud-detection-ml.streamlit.app](https://bank-fraud-detection-ml.streamlit.app)
 
-Checklist sebelum pengumpulan: [ ] verifikasi topik unik di spreadsheet; [ ] push repository; [ ] buka live demo dari browser lain; [ ] masukkan dua link ke spreadsheet UAP; [ ] demonstrasikan kepada asisten.
+Status deployment (26 Desember 2026): aplikasi berhasil dibuka dari browser; dashboard menampilkan lima skenario evaluasi dan halaman Prediksi menampilkan FNN class weight, XGBoost tuned (263 boosting rounds), serta tabel input yang dapat diedit. Uji inferensi dan TreeSHAP lokal telah dilakukan; lakukan juga uji prediksi, CSV dan XAI pada deployment sebelum demo.
 
-## Catatan penggunaan
-
-Prototipe dibuat untuk memenuhi kebutuhan demonstrasi UAP, bukan layanan bank yang siap produksi. Performa perlu divalidasi pada data baru dan periode berbeda sebelum penggunaan lain. Model tidak boleh menjadi dasar keputusan otomatis bagi orang nyata.
