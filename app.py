@@ -144,12 +144,6 @@ hr {border-color:var(--rule)!important;margin:.75rem 0!important}
 .plot-key span:before {content:"";display:inline-block;width:8px;height:8px;background:#717780;border-radius:50%}
 .plot-key span:first-child {color:var(--gold)}
 .plot-key span:first-child:before {background:var(--gold)}
-.stat-strip {display:grid;grid-template-columns:1.12fr .9fr 1fr 1.28fr;border-block:1px solid var(--rule);padding:1.2rem 0;margin:.6rem 0 .4rem}
-.stat-strip div {display:flex;flex-direction:column;justify-content:space-between;gap:.3rem}
-.stat-strip div+div {padding-left:clamp(1rem,3vw,3.2rem);border-left:1px solid var(--rule)}
-.stat-strip span {font-size:.96rem;color:var(--muted)}
-.stat-strip strong {font-weight:550;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;font-size:clamp(1.85rem,2.7vw,2.4rem)}
-.stat-strip div:last-child strong {color:var(--gold)}
 .section-heading {margin:1.6rem 0 .1rem}
 .section-heading h1 {font-size:clamp(2rem,3.65vw,3.1rem)}
 .section-heading p {max-width:65ch;margin-bottom:0}
@@ -176,10 +170,6 @@ hr {border-color:var(--rule)!important;margin:.75rem 0!important}
     .plot-head, .plot-key {font-size:.84rem}
     .plot-head strong {font-size:1rem}
     .distribution svg {margin:.6rem 0}
-    .stat-strip {grid-template-columns:1fr 1fr;gap:1.12rem 0;padding:1rem 0}
-    .stat-strip div:nth-child(3) {border:0;padding-left:0}
-    .stat-strip span {font-size:.86rem;line-height:1.25}
-    .stat-strip strong {font-size:1.8rem}
     .st-key-analysis, .st-key-matrices, .st-key-weights, .st-key-features, .st-key-conclusion, .st-key-tuned {padding:.92rem 0 .4rem}
 }
 @media(prefers-reduced-motion:reduce){
@@ -228,6 +218,81 @@ hr {border-color:var(--rule)!important;margin:.75rem 0!important}
     .study-list {display:flex;flex-direction:column;gap:.45rem}
     .study-list div {display:flex;justify-content:space-between;align-items:baseline}
     .study-list dd {font-size:1.45rem}
+}
+/* Engraved BAF cover and a two-model comparison. */
+.st-key-hero_section {padding:clamp(1.1rem,2.2vw,2rem) 0 clamp(1rem,2vw,1.6rem)}
+.hero-copy h1 {font-size:clamp(3.2rem,5.45vw,4.65rem);line-height:.99}
+.hero-copy p {max-width:41ch;margin-top:1.15rem}
+.bank-art {display:grid;place-items:center;padding:1.25rem .65rem;isolation:isolate;position:relative}
+.bank-art::before {
+    content:"";position:absolute;z-index:-1;inset:0;
+    background:radial-gradient(ellipse at 58% 42%, #a5834838 0,transparent 70%);
+}
+.bank-note {
+    position:relative;isolation:isolate;width:94%;max-width:29rem;aspect-ratio:16/9;overflow:hidden;
+    border-radius:clamp(.88rem,1.6vw,1.32rem);border:1px solid #9b865a;
+    background:linear-gradient(113deg,#373531 0%,#222221 33%,#1a1918 55%,#423620 85%,#191816);
+    box-shadow:inset 0 1px 1px #fae7b834,0 20px 25px -14px #000b;
+    transform:rotate(-5deg);color:#faf5eb;container-type:inline-size;
+}
+.bank-note .engraving {position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.75;mask-image:linear-gradient(90deg,transparent 26%,#000 71%)}
+.bank-note .chip {width:10%;position:absolute;left:7%;top:29%;opacity:.96}
+.bank-label, .bank-number, .bank-unit, .bank-share {position:absolute;left:7%;line-height:1.05}
+.bank-label {top:11.5%;font-size:4.1cqw;font-weight:600;letter-spacing:-.012em;color:#f3dab0}
+.bank-number {top:48%;letter-spacing:.015em;font-weight:500;font-size:9.1cqw;font-variant-numeric:tabular-nums}
+.bank-unit {top:66%;font-size:3.65cqw;color:#dbd7d0}
+.bank-share {bottom:9%;font-size:3.5cqw;color:#eee6d7}
+.bank-share b {font-weight:600;color:#f5cf89}
+.st-key-analysis {border-top:1px solid var(--rule);padding:1.5rem 0 .4rem}
+.st-key-analysis_head [data-testid="stHeading"] h3 {font-size:1.7rem}
+.study-context {font-size:1.04rem;color:#c3c5c6;line-height:1.45}
+.study-context strong {color:var(--ink);font-weight:600}
+.comparison-pair {display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem);padding:.72rem 0 .4rem}
+.model-outcome {--accent:#adcadb;font-variant-numeric:tabular-nums}
+.model-outcome:last-child {--accent:#edc479}
+.outcome-name {font-size:1.03rem;font-weight:600;display:flex;align-items:center;gap:.56rem}
+.outcome-name:before {content:"";width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.outcome-score {color:#c1c4c6;font-size:.98rem;display:flex;align-items:baseline;gap:.45rem;margin:.1rem 0 .35rem}
+.outcome-score b {font-size:2.24rem;letter-spacing:-.035em;color:var(--ink);font-weight:550}
+.outcome-score strong {margin-left:auto;font-weight:550;font-size:1.24rem;color:var(--accent)}
+.track {height:9px;background:#2c2e30;overflow:hidden;border-radius:2px}
+.track>div {height:100%;background:var(--accent)}
+.outcome-detail {display:flex;justify-content:space-between;gap:.5rem;color:#c0c2c5;margin-top:.65rem;font-size:.94rem}
+.st-key-technical [data-testid="stHeading"] h3 {font-size:1.28rem}
+.st-key-technical [data-testid="stTabs"] [role="tablist"], [data-testid="stTabs"] [role="tablist"] {gap:clamp(.85rem,2vw,1.8rem)}
+[data-testid="stTabs"] [role="tab"] {min-height:46px;padding:0 .1rem}
+[data-testid="stTabs"] [role="tab"] p {font-size:1rem;font-weight:550}
+[data-testid="stTabs"] [role="tabpanel"] {padding-top:.9rem}
+.st-key-matrices,.st-key-features,.st-key-weights,.st-key-conclusion,.st-key-tuned {border-top:0;padding:.6rem 0}
+.step-name {display:flex;align-items:center;gap:.7rem;font-size:1.28rem;font-weight:600;line-height:1.2;letter-spacing:-.02em;min-height:44px}
+.step-name span {font-size:.96rem;display:grid;place-items:center;width:1.8rem;height:1.8rem;background:#322c22;color:#edc479;border-radius:50%;border:1px solid #665434}
+.st-key-source_tools {border-top:1px solid var(--rule);padding-top:.65rem}
+.st-key-source_tools [data-testid="stHorizontalBlock"] {align-items:flex-start}
+.st-key-input_grid {padding-top:.7rem}
+.st-key-compare_actions [data-testid="stHorizontalBlock"] {display:flex!important;align-items:center;flex-wrap:wrap!important;gap:.6rem!important}
+.st-key-compare_actions [data-testid="stHorizontalBlock"]>[data-testid="stColumn"] {flex:0 0 auto!important;width:auto!important;min-width:0!important}
+.st-key-active_models {border:0;margin:0;padding:0}
+.step-summary {font-size:1.08rem;line-height:1.5;color:#c9ced1}
+.step-summary strong {font-weight:600;color:var(--gold)}
+@media(max-width:800px){
+    .bank-art {padding:1.75rem .45rem 1.5rem}
+    .bank-note {width:93%;max-width:23rem}
+    .st-key-hero_section {padding:.6rem 0 .35rem}
+    .hero-copy h1 {font-size:clamp(2.65rem,11.55vw,3.6rem)}
+    .hero-copy p {margin-top:.9rem}
+    .comparison-pair {grid-template-columns:1fr;gap:1.4rem;padding:.25rem 0}
+    .outcome-score b {font-size:1.88rem}
+    .outcome-detail {font-size:.9rem}
+    .st-key-analysis {padding-top:.85rem}
+    .st-key-analysis_head [data-testid="stHorizontalBlock"] {gap:.08rem!important}
+    .distribution {margin:.85rem 0 1.6rem}
+    .st-key-analysis_head [data-testid="stHeading"] h3 {font-size:1.42rem}
+    .study-context {font-size:1rem}
+    .step-name {font-size:1.13rem;gap:.52rem}
+    .step-name span {width:1.5rem;height:1.5rem}
+    [data-testid="stTabs"] [role="tab"] p {font-size:.91rem}
+    [data-testid="stTabs"] [role="tablist"] {gap:.85rem!important}
+    .st-key-compare_actions [data-testid="stHorizontalBlock"]>[data-testid="stColumn"] {flex:1 1 100%!important;width:100%!important}
 }
 </style>
 """
@@ -291,32 +356,75 @@ def distribution_plot() -> str:
     )
 
 
-def editorial_hero(meta: dict, test: pd.DataFrame):
-    recommended = meta["recommended_model"]
-    model_result = test_row(test, recommended, "Tuned validation")
-    score = f"{model_result['F1-score']:.2%}".replace(".", ",")
+def dataset_card() -> str:
+    """An engraved dataset summary. The curves are decorative, not a graph."""
+    lines = "".join(
+        f'<path d="M {172+i*3} 305 C {428+i*1.8:.1f} {130+i*2.6:.1f}, '
+        f'{228+i*2.8:.1f} {108-i*2.2:.1f}, {421+i*3.3:.1f} -28"/>'
+        for i in range(54)
+    )
+    return (
+        '<div class="bank-art"><div class="bank-note">'
+        '<svg class="engraving" viewBox="0 0 480 270" aria-hidden="true">'
+        '<g fill="none" stroke="#f0c980" stroke-width=".72">' + lines + '</g></svg>'
+        '<div class="bank-label">Bank Account Fraud</div>'
+        '<svg class="chip" viewBox="0 0 56 42" aria-hidden="true">'
+        '<rect x="1" y="1" width="54" height="40" rx="8" fill="#e4c284"/>'
+        '<path fill="none" stroke="#6b5230" stroke-width="1.3" '
+        'd="M1 14H17L25 6V1M1 28H17L25 36V41M55 14H39L31 6V1M55 28H39L31 36V41M17 14V28M39 14V28M1 21H17M39 21H55"/>'
+        '</svg>'
+        '<div class="bank-number">1.000.000</div><div class="bank-unit">pengajuan rekening</div>'
+        '<div class="bank-share"><b>1,10%</b> berlabel fraud</div>'
+        '</div></div>'
+    )
+
+
+def editorial_hero():
     with st.container(key="hero_section"):
-        left, right = st.columns([1.08, 1], gap="large")
+        left, right = st.columns([1.1, 1], gap="large")
         with left:
             st.markdown(
-                '<div class="hero-copy"><h1>Risiko <em>fraud</em> pada<br>pembukaan rekening</h1>'
-                '<p>Bandingkan cara FNN dan XGBoost mengenali pengajuan mencurigakan pada dataset Bank Account Fraud.</p></div>',
+                '<div class="hero-copy"><h1>Deteksi <em>fraud</em><br>rekening bank</h1>'
+                '<p>Lihat pengajuan mana yang ditandai FNN dan XGBoost. Coba langsung dengan 12 baris contoh.</p></div>',
                 unsafe_allow_html=True,
             )
             ui_button("Coba prediksi", icon=":material/arrow_forward:", type="primary",
                       key="hero_predict", on_click=navigate_to, args=("Prediksi",))
-            st.markdown('<p class="hero-note">Simulasi akademik. Jangan gunakan untuk keputusan perbankan.</p>',
+            st.markdown('<p class="hero-note">Simulasi akademik tanpa perlu unggah file.</p>',
                         unsafe_allow_html=True)
         with right:
-            st.markdown(distribution_plot(), unsafe_allow_html=True)
+            st.markdown(dataset_card(), unsafe_allow_html=True)
+
+
+def id_count(number) -> str:
+    return f"{int(number):,}".replace(",", ".")
+
+
+def detection_summary(meta: dict, test: pd.DataFrame, mode: str):
+    """Show the existing test counts and recall for the two deployed models."""
+    rows = [test_row(test, meta[k]["variant"], mode) for k in ("fnn", "xgboost")]
+    fraud = int(rows[0]["TP"] + rows[0]["FN"])
+    total = fraud + int(rows[0]["TN"] + rows[0]["FP"])
     st.markdown(
-        f'<div class="stat-strip">'
-        '<div><span>Total pengajuan</span><strong>1.000.000</strong></div>'
-        '<div><span>Fitur masukan</span><strong>31</strong></div>'
-        f'<div><span>Skenario uji</span><strong>{test["Model"].nunique()}</strong></div>'
-        f'<div><span>F1 uji · {escape(recommended)}</span><strong>{score}</strong></div></div>',
+        f'<div class="study-context">Ada <strong>{id_count(fraud)} kasus fraud</strong> '
+        f'dalam {id_count(total)} pengajuan yang diuji. Berapa yang berhasil ditemukan?</div>',
         unsafe_allow_html=True,
     )
+    blocks = []
+    for row in rows:
+        rate = float(row["Recall"]) * 100
+        pct = f"{rate:.2f}%".replace(".", ",")
+        blocks.append(
+            '<div class="model-outcome">'
+            f'<div class="outcome-name">{escape(row["Model"])}</div>'
+            f'<div class="outcome-score"><b>{id_count(row["TP"])}</b> terdeteksi'
+            f'<strong>{pct}</strong></div>'
+            f'<div class="track" aria-hidden="true"><div style="width:{rate:.4f}%"></div></div>'
+            f'<div class="outcome-detail"><span>{id_count(row["FN"])} terlewat</span>'
+            f'<span>{id_count(row["FP"])} alarm salah</span></div></div>'
+        )
+    st.markdown('<div class="comparison-pair">' + "".join(blocks) + '</div>', unsafe_allow_html=True)
+    st.caption("Persentase menunjukkan bagian kasus fraud yang ditemukan (recall). Alarm salah terjadi saat pengajuan yang sah ikut ditandai.")
 
 
 @st.cache_data
@@ -532,6 +640,12 @@ def show_comparison(test: pd.DataFrame, mode: str):
         )
         labels = base.mark_text(align="left", dx=5, fontSize=12, fontWeight=600, color=CHART_INK).encode(text="Label:N")
         show_chart(bars + labels, 215)
+        st.caption({
+            "F1-score": "F1 merangkum keseimbangan antara precision dan recall.",
+            "Recall": "Dari semua kasus fraud yang ada, berapa persen yang ditemukan?",
+            "Precision": "Dari semua pengajuan yang ditandai, berapa persen yang benar-benar fraud?",
+            "AP": "Average Precision merangkum ketepatan di berbagai tingkat recall. Nilainya tetap saat batas keputusan berubah.",
+        }[metric])
     with right:
         st.markdown("**Ringkasan metrik (%)**")
         heat = selected.melt(
@@ -556,7 +670,7 @@ def show_comparison(test: pd.DataFrame, mode: str):
             color=alt.condition("datum.Skor >= 30", alt.value("#17140F"), alt.value("#FAF5EA"))
         )
         show_chart(rect + text, 256)
-        st.caption("Warna lebih terang menunjukkan skor lebih tinggi.")
+        st.caption("Warna terang menunjukkan nilai tinggi. XGB adalah singkatan dari XGBoost.")
     with st.expander("Lihat tabel evaluasi lengkap"):
         table = selected[["Model", "Threshold", *METRICS]].copy()
         for metric in METRICS:
@@ -743,85 +857,105 @@ def show_feature_importance(meta: dict):
 
 
 def dashboard(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
-    editorial_hero(meta, test)
+    editorial_hero()
 
     with st.container(key="analysis"):
         with st.container(key="analysis_head"):
             heading, control = st.columns([1, 1.12])
             with heading:
-                ui_subheader("Perbandingan model", icon=":material/monitoring:")
+                ui_subheader("Hasil uji dua model", icon=":material/monitoring:")
             with control:
                 mode = st.radio(
                     "Threshold evaluasi", ["Tuned validation", "Default 0.5"],
                     key="mode_control", horizontal=True, label_visibility="collapsed",
-                    format_func=lambda value: "Threshold validasi" if value == "Tuned validation" else "Default 0,5"
+                    format_func=lambda value: "Batas hasil validasi" if value == "Tuned validation" else "Batas 0,5"
                 )
-        st.caption("Hasil pada data uji. Simulasi memakai FNN class weight dan XGBoost tuned.")
-        show_comparison(test, mode)
+        detection_summary(meta, test, mode)
+        with st.expander("Apa pengaruh batas keputusan?"):
+            st.write("Model menandai pengajuan jika skornya mencapai batas keputusan (threshold). "
+                     "Batas hasil validasi dipilih untuk setiap model berdasarkan F1. "
+                     "Pilih batas 0,5 untuk membandingkan hasil jika keduanya memakai aturan yang sama.")
+            st.caption("Pilihan ini hanya memengaruhi perbandingan di halaman ini. Simulasi prediksi tetap memakai batas hasil validasi.")
 
-    with st.container(key="matrices"):
-        ui_subheader("Confusion matrix", icon=":material/grid_view:")
-        left, right = st.columns(2)
-        for col, key in [(left, "fnn"), (right, "xgboost")]:
-            with col:
-                name = meta[key]["variant"]
-                row = test_row(test, name, mode)
-                st.markdown(f"**{name}**")
-                st.caption(f"Threshold: {row['Threshold']:.4f}")
-                show_confusion_matrix(row)
-        st.caption("0 = bukan fraud; 1 = fraud. Persentase setiap sel dihitung terhadap jumlah kelas aktual pada baris tersebut.")
+    with st.container(key="technical"):
+        scores, cases, drivers, findings = st.tabs(["Skor", "Kasus", "Fitur", "Analisis"])
+        with scores:
+            st.markdown(f"**Perbandingan {test['Model'].nunique()} skenario uji**")
+            selected_model = meta["recommended_model"]
+            score = test_row(test, selected_model, mode)["F1-score"]
+            formatted = f"{score:.2%}".replace(".", ",")
+            st.caption(f"Model utama {selected_model} memiliki F1 sebesar {formatted} pada batas yang dipilih. Pilih metrik untuk mengubah grafik batang.")
+            show_comparison(test, mode)
+        with cases:
+            st.caption("Baca per baris. Baris menunjukkan kondisi sebenarnya dan kolom menunjukkan prediksi model. Angka 1 berarti fraud dan 0 berarti bukan fraud.")
+            with st.container(key="matrices"):
+                ui_subheader("Confusion matrix", icon=":material/grid_view:")
+                left, right = st.columns(2)
+                for col, key in [(left, "fnn"), (right, "xgboost")]:
+                    with col:
+                        name = meta[key]["variant"]
+                        row = test_row(test, name, mode)
+                        st.markdown(f"**{name}**")
+                        st.caption(f"Batas keputusan (threshold) {row['Threshold']:.4f}")
+                        show_confusion_matrix(row)
+                st.caption("Persentase setiap sel dihitung dari jumlah pengajuan pada baris tersebut.")
 
-    with st.container(key="weights"):
-        ui_subheader("Pengaruh ketimpangan kelas", icon=":material/balance:")
-        left, right = st.columns([1, 1.15])
-        with left:
-            st.markdown("**Pembobotan kelas**")
-            show_weight_effect(test)
-        with right:
-            st.markdown("**Penyesuaian threshold**")
-            show_threshold_effect(test)
+        with drivers:
+            with st.container(key="features"):
+                show_feature_importance(meta)
 
-    with st.container(key="features"):
-        show_feature_importance(meta)
-
-    with st.container(key="conclusion"):
-        ui_subheader("Kesimpulan eksperimen", icon=":material/fact_check:")
-        recommended = meta["recommended_model"]
-        val_row = validation.loc[validation["Model"] == recommended].iloc[0]
-        row = test_row(test, recommended, "Tuned validation")
-        base = test_row(test, recommended, "Default 0.5")
-        total = int(row["TN"] + row["FP"] + row["FN"] + row["TP"])
-        naive = (row["TN"] + row["FP"]) / total
-        a, b, c = st.columns(3)
-        a.metric("Accuracy selalu bukan fraud", f"{naive:.2%}")
-        b.metric("F1 model · threshold optimal", f"{row['F1-score']:.2%}",
-                 f"{(row['F1-score'] - base['F1-score'])*100:+.2f} pp")
-        c.metric("Recall model · threshold optimal", f"{row['Recall']:.2%}",
-                 f"{(row['Recall'] - base['Recall'])*100:+.2f} pp")
-        st.write(
-            f"**{recommended}** dipilih dari dua model aktif berdasarkan AP validation ({val_row['AP validation']:.2%}). "
-            f"Pada testing, terdapat {int(row['TP']):,} fraud terdeteksi, "
-            f"{int(row['FN']):,} fraud terlewat, dan {int(row['FP']):,} alarm salah. "
-            "Akurasi tinggi tidak cukup: prediksi selalu bukan fraud memiliki F1 fraud = 0."
-        )
-        st.caption("pp = poin persentase. Selisih F1/recall dibanding threshold default 0,5 model utama yang sama; bukan peningkatan accuracy.")
+        with findings:
+            st.caption("Bagian ini membandingkan hasil eksperimen dengan batas yang ditentukan pada setiap pengujian.")
+            with st.container(key="conclusion"):
+                ui_subheader("Kesimpulan eksperimen", icon=":material/fact_check:")
+                recommended = meta["recommended_model"]
+                val_row = validation.loc[validation["Model"] == recommended].iloc[0]
+                row = test_row(test, recommended, "Tuned validation")
+                base = test_row(test, recommended, "Default 0.5")
+                total = int(row["TN"] + row["FP"] + row["FN"] + row["TP"])
+                naive = (row["TN"] + row["FP"]) / total
+                a, b, c = st.columns(3)
+                a.metric("Accuracy selalu bukan fraud", f"{naive:.2%}")
+                b.metric("F1 model · threshold optimal", f"{row['F1-score']:.2%}",
+                         f"{(row['F1-score'] - base['F1-score'])*100:+.2f} pp")
+                c.metric("Recall model · threshold optimal", f"{row['Recall']:.2%}",
+                         f"{(row['Recall'] - base['Recall'])*100:+.2f} pp")
+                st.write(
+                    f"**{recommended}** dipilih dari dua model aktif berdasarkan AP validation ({val_row['AP validation']:.2%}). "
+                    f"Pada testing, terdapat {int(row['TP']):,} fraud terdeteksi, "
+                    f"{int(row['FN']):,} fraud terlewat, dan {int(row['FP']):,} alarm salah. "
+                    "Akurasi tinggi tidak cukup: prediksi selalu bukan fraud memiliki F1 fraud = 0."
+                )
+                st.caption("pp = poin persentase. Selisih F1/recall dibanding threshold default 0,5 model utama yang sama; bukan peningkatan accuracy.")
 
 
-    if "XGBoost tuned" in set(test["Model"]):
-        with st.container(key="tuned"):
-            ui_subheader("Dampak hyperparameter tuning pada XGBoost", icon=":material/tune:")
-            previous = test_row(test, "XGBoost baseline", "Tuned validation")
-            tuned = test_row(test, "XGBoost tuned", "Tuned validation")
-            a, b, c = st.columns(3)
-            a.metric("AP testing · tuned", f"{tuned['AP']:.2%}", f"{(tuned['AP']-previous['AP'])*100:+.2f} pp")
-            b.metric("Recall testing · tuned", f"{tuned['Recall']:.2%}", f"{(tuned['Recall']-previous['Recall'])*100:+.2f} pp")
-            c.metric("F1 testing · tuned", f"{tuned['F1-score']:.2%}", f"{(tuned['F1-score']-previous['F1-score'])*100:+.2f} pp")
-            frame = pd.DataFrame([previous, tuned])[["Model", "Threshold", "Accuracy", "Precision", "Recall", "F1-score", "AP", "TP", "FP", "FN"]].copy()
-            for metric in ["Accuracy", "Precision", "Recall", "F1-score", "AP"]:
-                frame[metric] = (100 * frame[metric]).round(2)
-            frame = frame.rename(columns={m: f"{m} (%)" for m in ["Accuracy", "Precision", "Recall", "F1-score", "AP"]})
-            st.dataframe(frame, hide_index=True, width="stretch")
-            st.caption("Perbandingan hasil testing pada split yang sama, dari dua run berbeda dengan threshold masing-masing dipilih di validation. Peningkatan recall/AP bukan jaminan peningkatan accuracy atau precision.")
+            if "XGBoost tuned" in set(test["Model"]):
+                with st.container(key="tuned"):
+                    ui_subheader("Dampak hyperparameter tuning pada XGBoost", icon=":material/tune:")
+                    previous = test_row(test, "XGBoost baseline", "Tuned validation")
+                    tuned = test_row(test, "XGBoost tuned", "Tuned validation")
+                    a, b, c = st.columns(3)
+                    a.metric("AP testing · tuned", f"{tuned['AP']:.2%}", f"{(tuned['AP']-previous['AP'])*100:+.2f} pp")
+                    b.metric("Recall testing · tuned", f"{tuned['Recall']:.2%}", f"{(tuned['Recall']-previous['Recall'])*100:+.2f} pp")
+                    c.metric("F1 testing · tuned", f"{tuned['F1-score']:.2%}", f"{(tuned['F1-score']-previous['F1-score'])*100:+.2f} pp")
+                    frame = pd.DataFrame([previous, tuned])[["Model", "Threshold", "Accuracy", "Precision", "Recall", "F1-score", "AP", "TP", "FP", "FN"]].copy()
+                    for metric in ["Accuracy", "Precision", "Recall", "F1-score", "AP"]:
+                        frame[metric] = (100 * frame[metric]).round(2)
+                    frame = frame.rename(columns={m: f"{m} (%)" for m in ["Accuracy", "Precision", "Recall", "F1-score", "AP"]})
+                    st.dataframe(frame, hide_index=True, width="stretch")
+                    st.caption("Perbandingan hasil testing pada split yang sama, dari dua run berbeda dengan threshold masing-masing dipilih di validation. Peningkatan recall/AP bukan jaminan peningkatan accuracy atau precision.")
+
+
+
+            with st.container(key="weights"):
+                ui_subheader("Pengaruh ketimpangan kelas", icon=":material/balance:")
+                left, right = st.columns([1, 1.15])
+                with left:
+                    st.markdown("**Pembobotan kelas**")
+                    show_weight_effect(test)
+                with right:
+                    st.markdown("**Penyesuaian threshold**")
+                    show_threshold_effect(test)
 
 
 
@@ -891,8 +1025,8 @@ def reset_prediction_editor():
 def show_local_xai(features: pd.DataFrame, result: pd.DataFrame, meta: dict, signature: str):
     """Jelaskan satu baris hasil simulasi dengan model XGBoost terlatih."""
     with st.container(border=True):
-        ui_subheader("Explainable AI (XAI) · TreeSHAP", icon=":material/psychology:")
-        st.caption(f"Pilih satu baris untuk menjelaskan skor {meta['xgboost']['variant']} yang aktif, bukan untuk menilai nasabah nyata.")
+        ui_subheader("Mengapa XGBoost memberi skor ini?", icon=":material/psychology:")
+        st.caption(f"Pilih nomor baris dari tabel hasil. TreeSHAP menunjukkan fitur yang menaikkan atau menurunkan skor {meta['xgboost']['variant']}.")
         if len(features) > 1:
             row_number = int(st.number_input("Baris yang dijelaskan", min_value=1, max_value=len(features),
                                             step=1, value=1, key=f"xai_row_{signature[:16]}"))
@@ -941,7 +1075,7 @@ def show_local_xai(features: pd.DataFrame, result: pd.DataFrame, meta: dict, sig
         )
         zero_line = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(
             color="#C7BDAA", strokeDash=[4, 3], opacity=.8).encode(x=alt.X("zero:Q", title=None))
-        bars = base.mark_bar(size=19, cornerRadiusEnd=2)
+        bars = base.mark_bar(size=14, cornerRadiusEnd=2)
         positive = base.transform_filter("datum.SHAP >= 0").mark_text(
             align="left", dx=6, fontSize=11, fontWeight=500).encode(
                 text=alt.Text("SHAP:Q", format="+.3f"), color=alt.value(CHART_INK))
@@ -991,28 +1125,22 @@ def show_labeled_input_metrics(result: pd.DataFrame):
             st.caption("CSV hanya memiliki satu kelas aktual; metrik kelas fraud yang tidak terdefinisi ditampilkan sebagai 0.")
 
 
-def prediction_page(meta: dict):
-    page_heading("Simulasi prediksi", "Bandingkan hasil FNN dan XGBoost pada data yang sama.")
-    st.caption("Hanya gunakan data akademik yang diizinkan. Jangan unggah data pribadi atau rekening nyata.")
+def step_heading(step: int, title: str):
+    st.markdown(f'<div class="step-name" role="heading" aria-level="2"><span>{step}</span>{escape(title)}</div>',
+                unsafe_allow_html=True)
 
-    with st.container(key="active_models"):
-        a, b = st.columns(2)
-        for col, key in [(a, "fnn"), (b, "xgboost")]:
-            model = meta[key]
-            col.markdown(
-                f'<div class="model-readout"><strong>{escape(model["variant"])}</strong>'
-                f'<span>Threshold validasi <b>{float(model["threshold"]):.5f}</b></span></div>',
-                unsafe_allow_html=True,
-            )
-        if meta["xgboost"]["variant"] == "XGBoost tuned":
-            params = meta["xgboost"]["hyperparameters"]
-            b.caption(f"XGBoost · depth {params['max_depth']} · learning rate {params['learning_rate']} · {meta['xgboost']['best_iteration']+1} boosting rounds")
+
+def prediction_page(meta: dict):
+    page_heading("Coba prediksi", "FNN dan XGBoost akan memeriksa pengajuan yang sama.")
+    st.caption("Gunakan data akademik yang diizinkan. Jangan unggah data pribadi atau rekening nyata.")
 
     with st.container(key="source_tools"):
         sources, download = st.columns([2, 1])
         with sources:
+            step_heading(1, "Pilih sumber data")
             source = st.radio("Sumber data", ["Edit tabel langsung", "Upload CSV"],
-                              horizontal=True, key="prediction_source")
+                              horizontal=True, key="prediction_source", label_visibility="collapsed",
+                              format_func=lambda value: "Tabel contoh" if value == "Edit tabel langsung" else "Unggah CSV")
         with download:
             ui_download_button(
                 "Unduh contoh CSV", data=DEMO_CSV.encode("utf-8"),
@@ -1021,7 +1149,7 @@ def prediction_page(meta: dict):
     seed_raw = None
     if source == "Edit tabel langsung":
         seed_raw = DEMO_CSV.encode("utf-8")
-        st.caption("Mulai dengan 12 contoh dari Base.csv. Proporsi fraud pada contoh ini berbeda dari dataset lengkap.")
+        st.caption("12 baris contoh siap dipakai. Proporsi fraud pada contoh berbeda dari dataset lengkap.")
     else:
         uploaded = st.file_uploader(
             "Pilih CSV dengan 31 fitur (fraud_bool opsional)", type=["csv"],
@@ -1050,20 +1178,20 @@ def prediction_page(meta: dict):
     with st.container(key="input_grid"):
         heading, action = st.columns([3, 1])
         with heading:
-            ui_subheader("Tabel input prediksi", icon=":material/table_chart:")
+            step_heading(2, "Periksa data")
         with action:
             ui_button("Reset tabel", icon=":material/refresh:", key="reset_prediction_editor", on_click=reset_prediction_editor)
-        st.caption("Klik dua kali untuk mengedit sel. Geser ke kanan untuk melihat 31 fitur. Tekan + untuk menambah baris atau pilih baris untuk menghapusnya.")
+        st.caption("Klik dua kali untuk mengedit sel. Geser ke kanan untuk fitur lainnya. Tekan + untuk menambah baris atau pilih baris untuk menghapusnya.")
         edited = st.data_editor(
             original.reset_index(drop=True),
             key=editor_key,
             hide_index=True,
             num_rows="dynamic",
             width="stretch",
-            height=425,
+            height=262,
             column_config=prediction_editor_config(original),
         )
-        st.caption(f"{len(edited):,} baris · {len(meta['feature_columns'])} fitur · Perubahan hanya berlaku untuk simulasi ini; Base.csv tidak diubah.")
+        st.caption(f"{len(edited):,} baris · {len(meta['feature_columns'])} fitur · Edit hanya berlaku untuk simulasi ini.")
 
     try:
         features, actual, raw = prepare_edited_input(edited, original, original_actual, meta)
@@ -1073,14 +1201,35 @@ def prediction_page(meta: dict):
 
     if original_actual is not None and actual is None:
         st.info("Data telah diedit. Label fraud_bool asli tidak digunakan untuk simulasi ini.")
-    ui_download_button(
-        "Unduh data hasil edit", data=raw, icon=":material/download:", file_name="input_prediksi_baf.csv", mime="text/csv"
-    )
+    step_heading(3, "Jalankan kedua model")
+    with st.container(key="compare_actions"):
+        compare, download_data = st.columns(2)
+        with compare:
+            submitted = ui_button("Bandingkan prediksi", icon=":material/compare_arrows:", type="primary")
+        with download_data:
+            ui_download_button(
+                "Unduh data hasil edit", data=raw, icon=":material/download:", file_name="input_prediksi_baf.csv", mime="text/csv"
+            )
+    with st.expander("Model apa yang dipakai?"):
+        st.caption("Saat skor mencapai batas ini, model menandai pengajuan untuk diperiksa.")
+        with st.container(key="active_models"):
+            a, b = st.columns(2)
+            for col, key in [(a, "fnn"), (b, "xgboost")]:
+                model = meta[key]
+                col.markdown(
+                    f'<div class="model-readout"><strong>{escape(model["variant"])}</strong>'
+                    f'<span>Threshold validasi <b>{float(model["threshold"]):.5f}</b></span></div>',
+                    unsafe_allow_html=True,
+                )
+            if meta["xgboost"]["variant"] == "XGBoost tuned":
+                params = meta["xgboost"]["hyperparameters"]
+                b.caption(f"XGBoost · depth {params['max_depth']} · learning rate {params['learning_rate']} · {meta['xgboost']['best_iteration']+1} boosting rounds")
+
     # Hash dihitung dari tabel terbaru, bukan lagi dari CSV sebelum diedit.
     # Hasil lama tidak ditampilkan jika isi tabel berubah.
     signature = hashlib.sha256(raw).hexdigest()
 
-    if ui_button("Bandingkan prediksi", icon=":material/compare_arrows:", type="primary"):
+    if submitted:
         st.session_state.pop("comparison_result", None)
         st.session_state.pop("local_xai", None)
         try:
@@ -1100,6 +1249,8 @@ def prediction_page(meta: dict):
 
     saved = st.session_state.get("comparison_result")
     if not saved or saved["signature"] != signature:
+        if saved:
+            st.info("Data sudah berubah. Klik Bandingkan prediksi untuk memperbarui hasil.")
         return
 
     result = saved["data"]
@@ -1107,75 +1258,87 @@ def prediction_page(meta: dict):
     fnn_positive = int(result["FNN_prediction"].sum())
     xgb_positive = int(result["XGBoost_prediction"].sum())
     disagree = int((result["comparison"] == "Berbeda").sum())
-    ui_subheader("Ringkasan hasil", icon=":material/analytics:")
-    a, b, c = st.columns(3)
-    a.metric("Data diprediksi", f"{n:,}")
-    b.metric("Prediksi sama", f"{n-disagree:,}")
-    c.metric("Prediksi berbeda", f"{disagree:,}")
-
-    left, right = st.columns([1.1, 1])
-    with left:
-        st.markdown(":material/bar_chart: **Distribusi prediksi per model**")
-        counts = pd.DataFrame([
-            {"Model": "FNN", "Prediksi": "Terindikasi fraud", "Jumlah": fnn_positive},
-            {"Model": "FNN", "Prediksi": "Bukan indikasi fraud", "Jumlah": n-fnn_positive},
-            {"Model": "XGBoost", "Prediksi": "Terindikasi fraud", "Jumlah": xgb_positive},
-            {"Model": "XGBoost", "Prediksi": "Bukan indikasi fraud", "Jumlah": n-xgb_positive}
-        ])
-        chart = alt.Chart(counts).mark_bar(size=38, cornerRadius=5).encode(
-            y=alt.Y("Model:N", title=None, sort=["FNN", "XGBoost"]),
-            x=alt.X("Jumlah:Q", title="Jumlah data", stack="zero"),
-            color=alt.Color(
-                "Prediksi:N",
-                scale=alt.Scale(domain=["Terindikasi fraud", "Bukan indikasi fraud"], range=[CHART_RISK, CHART_GOLD]),
-                legend=alt.Legend(title=None, orient="bottom")
-            ),
-            tooltip=["Model:N", "Prediksi:N", "Jumlah:Q"]
+    st.divider()
+    ui_subheader("Hasil prediksi", icon=":material/analytics:")
+    st.markdown(
+        f'<div class="step-summary">Dari <strong>{id_count(n)} pengajuan</strong>, '
+        f'FNN menandai <strong>{id_count(fnn_positive)}</strong> dan XGBoost menandai '
+        f'<strong>{id_count(xgb_positive)}</strong>. Kedua model memberi hasil yang sama pada '
+        f'{id_count(n-disagree)} baris dan berbeda pada {id_count(disagree)} baris.</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption("Status “Ditandai” berarti model menemukan indikasi fraud. Untuk mengetahui alasannya, buka tab Penjelasan.")
+    rows_view, plots_view, reason_view = st.tabs(["Per baris", "Grafik", "Penjelasan"])
+    with rows_view:
+        only_differences = st.checkbox("Tampilkan hanya prediksi yang berbeda")
+        shown = result.loc[result["comparison"] == "Berbeda"] if only_differences else result
+        display_rows = shown.copy()
+        for label in ("FNN_prediction", "XGBoost_prediction"):
+            display_rows[label] = display_rows[label].map({1: "Ditandai", 0: "Tidak ditandai"})
+        if display_rows.empty:
+            st.info("Kedua model memberi hasil yang sama di semua baris. Hapus centang untuk melihat seluruh hasil.")
+        st.dataframe(
+            display_rows, column_order=["row", "FNN_prediction", "XGBoost_prediction", "comparison", "FNN_score", "XGBoost_score"]
+            + (["actual_label"] if "actual_label" in display_rows else []), hide_index=True, width="stretch",
+            column_config={
+                "row": st.column_config.NumberColumn("Baris", format="%d"),
+                "FNN_score": st.column_config.NumberColumn("Skor FNN", format="%.5f"),
+                "FNN_prediction": st.column_config.TextColumn("FNN"),
+                "XGBoost_score": st.column_config.NumberColumn("Skor XGBoost", format="%.5f"),
+                "XGBoost_prediction": st.column_config.TextColumn("XGBoost"),
+                "comparison": st.column_config.TextColumn("Perbandingan"),
+                "actual_label": st.column_config.NumberColumn("Label asli (jika ada)", format="%d")
+            }
         )
-        show_chart(chart, 180)
-        st.caption(f"FNN: {fnn_positive:,} indikasi fraud · XGBoost: {xgb_positive:,} indikasi fraud.")
-    with right:
-        st.markdown(":material/compare_arrows: **Kesesuaian hasil prediksi**")
-        rows = []
-        for a in (0, 1):
-            for b in (0, 1):
-                count = int(((result["FNN_prediction"] == a) & (result["XGBoost_prediction"] == b)).sum())
-                rows.append({"Baris": str(a), "Kolom": str(b), "Jumlah": count, "Share": count/n*100,
-                             "Jumlah label": str(count), "Share label": f"{count/n:.1%}"})
-        matrix_graph(pd.DataFrame(rows), "XGBoost", "FNN", ["0", "1"])
-        st.caption("Perbandingan keluaran kedua model, bukan confusion matrix terhadap label aktual.")
+        st.caption(
+            "Pada CSV, 1 berarti ditandai dan 0 berarti tidak ditandai. Skor tiap model memakai skala sendiri. "
+            "Jangan membaca skor sebagai persentase risiko."
+        )
+        export = result.assign(
+            FNN_model=meta["fnn"]["variant"], FNN_threshold=float(meta["fnn"]["threshold"]),
+            XGBoost_model=meta["xgboost"]["variant"], XGBoost_threshold=float(meta["xgboost"]["threshold"]),
+        )
+        ui_download_button(
+            "Unduh hasil perbandingan", export.to_csv(index=False).encode("utf-8"),
+            icon=":material/download:", file_name="perbandingan_prediksi.csv", mime="text/csv"
+        )
+        show_labeled_input_metrics(result)
+    with plots_view:
+        left, right = st.columns([1.1, 1])
+        with left:
+            st.markdown(":material/bar_chart: **Distribusi prediksi per model**")
+            counts = pd.DataFrame([
+                {"Model": "FNN", "Prediksi": "Terindikasi fraud", "Jumlah": fnn_positive},
+                {"Model": "FNN", "Prediksi": "Bukan indikasi fraud", "Jumlah": n-fnn_positive},
+                {"Model": "XGBoost", "Prediksi": "Terindikasi fraud", "Jumlah": xgb_positive},
+                {"Model": "XGBoost", "Prediksi": "Bukan indikasi fraud", "Jumlah": n-xgb_positive}
+            ])
+            chart = alt.Chart(counts).mark_bar(size=17, cornerRadius=2).encode(
+                y=alt.Y("Model:N", title=None, sort=["FNN", "XGBoost"]),
+                x=alt.X("Jumlah:Q", title="Jumlah data", stack="zero"),
+                color=alt.Color(
+                    "Prediksi:N",
+                    scale=alt.Scale(domain=["Terindikasi fraud", "Bukan indikasi fraud"], range=[CHART_RISK, CHART_GOLD]),
+                    legend=alt.Legend(title=None, orient="bottom")
+                ),
+                tooltip=["Model:N", "Prediksi:N", "Jumlah:Q"]
+            )
+            show_chart(chart, 198)
+            st.caption(f"FNN: {fnn_positive:,} indikasi fraud · XGBoost: {xgb_positive:,} indikasi fraud.")
+        with right:
+            st.markdown(":material/compare_arrows: **Kesesuaian hasil prediksi**")
+            rows = []
+            for a in (0, 1):
+                for b in (0, 1):
+                    count = int(((result["FNN_prediction"] == a) & (result["XGBoost_prediction"] == b)).sum())
+                    rows.append({"Baris": str(a), "Kolom": str(b), "Jumlah": count, "Share": count/n*100,
+                                 "Jumlah label": str(count), "Share label": f"{count/n:.1%}"})
+            matrix_graph(pd.DataFrame(rows), "XGBoost", "FNN", ["0", "1"])
+            st.caption("Angka 1 berarti ditandai dan 0 berarti tidak ditandai. Matriks ini menunjukkan kesepakatan kedua model.")
 
-    show_labeled_input_metrics(result)
-    show_local_xai(features, result, meta, signature)
-
-    ui_subheader("Perbandingan per baris", icon=":material/compare_arrows:")
-    only_differences = st.checkbox("Tampilkan hanya prediksi yang berbeda")
-    shown = result.loc[result["comparison"] == "Berbeda"] if only_differences else result
-    st.dataframe(
-        shown, hide_index=True, width="stretch",
-        column_config={
-            "row": st.column_config.NumberColumn("Baris", format="%d"),
-            "FNN_score": st.column_config.NumberColumn("Skor FNN", format="%.5f"),
-            "FNN_prediction": st.column_config.NumberColumn("Prediksi FNN", format="%d"),
-            "XGBoost_score": st.column_config.NumberColumn("Skor XGBoost", format="%.5f"),
-            "XGBoost_prediction": st.column_config.NumberColumn("Prediksi XGBoost", format="%d"),
-            "comparison": st.column_config.TextColumn("Perbandingan"),
-            "actual_label": st.column_config.NumberColumn("Label asli (jika ada)", format="%d")
-        }
-    )
-    st.caption(
-        "0 = bukan indikasi fraud, 1 = terindikasi fraud. Skor berbobot tidak selalu terkalibrasi; "
-        "jangan membandingkan besarnya skor antar-model sebagai probabilitas risiko yang setara."
-    )
-    export = result.assign(
-        FNN_model=meta["fnn"]["variant"], FNN_threshold=float(meta["fnn"]["threshold"]),
-        XGBoost_model=meta["xgboost"]["variant"], XGBoost_threshold=float(meta["xgboost"]["threshold"]),
-    )
-    ui_download_button(
-        "Unduh hasil perbandingan", export.to_csv(index=False).encode("utf-8"),
-        icon=":material/download:", file_name="perbandingan_prediksi.csv", mime="text/csv"
-    )
-    st.caption("Hasil simulasi prototipe akademik, bukan dasar keputusan terhadap orang nyata.")
+    with reason_view:
+        show_local_xai(features, result, meta, signature)
+    st.caption("Simulasi ini hanya untuk pembelajaran. Jangan gunakan hasilnya untuk keputusan perbankan.")
 
 
 def show_tuning_experiment(meta: dict):
@@ -1243,81 +1406,93 @@ def show_tuning_experiment(meta: dict):
 
 
 def experiment_page(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
-    page_heading("Metodologi penelitian", "Dataset, strategi pembobotan, dan validasi model.")
-    with st.container(key="study_stats"):
+    page_heading("Metodologi penelitian", "Pelajari data, cara kerja model, dan alasan pemilihan konfigurasi akhir.")
+    data_tab, model_tab, evaluation_tab = st.tabs(["Dataset", "Model", "Validasi & tuning"])
+    with data_tab:
+        intro, plot = st.columns([1.1, 1], gap="large")
+        with intro:
+            st.markdown("**Bank Account Fraud**")
+            st.write("Setiap baris mewakili satu pengajuan pembukaan rekening. Model menggunakan 31 fitur untuk mengenali pengajuan yang mencurigakan.")
+            with st.container(key="study_stats"):
+                st.markdown(
+                    '<dl class="study-list"><div><dt>Total dataset</dt><dd>1.000.000</dd></div>'
+                    '<div><dt>Bukan fraud</dt><dd>988.971</dd></div>'
+                    '<div><dt>Fraud</dt><dd>11.029</dd></div></dl>',
+                    unsafe_allow_html=True,
+                )
+                st.caption("Hanya 1,1029% pengajuan berlabel fraud. Artinya, untuk setiap kasus fraud terdapat sekitar 90 pengajuan tanpa fraud.")
+        with plot:
+            st.markdown(distribution_plot(), unsafe_allow_html=True)
+        ui_subheader("Pembagian data", icon=":material/donut_small:")
+        splits = pd.DataFrame([
+            {"Split": "Training", "Data": 700000, "Fraud": 7720, "Proporsi": 70},
+            {"Split": "Validation", "Data": 100000, "Fraud": 1103, "Proporsi": 10},
+            {"Split": "Testing", "Data": 200000, "Fraud": 2206, "Proporsi": 20}
+        ])
+        left, right = st.columns([1, 1])
+        with left:
+            base = alt.Chart(splits).encode(
+                y=alt.Y("Split:N", title=None, sort=["Training","Validation","Testing"]),
+                x=alt.X("Proporsi:Q", title="Proporsi dataset (%)", scale=alt.Scale(domain=[0, 100])),
+                color=alt.Color("Split:N", scale=alt.Scale(domain=["Training", "Validation", "Testing"],
+                                                            range=[CHART_GOLD, CHART_NEUTRAL, "#B89458"]), legend=None),
+                tooltip=["Split:N", "Data:Q", "Fraud:Q", "Proporsi:Q"]
+            )
+            bars = base.mark_bar(size=26, cornerRadiusEnd=2)
+            labels = base.mark_text(align="left", dx=5, fontSize=12, fontWeight=600).encode(
+                text=alt.Text("Proporsi:Q", format=".0f"), color=alt.value(CHART_INK))
+            show_chart(bars + labels, 180)
+        with right:
+            st.dataframe(splits, hide_index=True, width="stretch")
         st.markdown(
-            '<dl class="study-list"><div><dt>Total dataset</dt><dd>1.000.000</dd></div>'
-            '<div><dt>Bukan fraud</dt><dd>988.971</dd></div>'
-            '<div><dt>Fraud</dt><dd>11.029</dd></div></dl>',
-            unsafe_allow_html=True,
+            "- **FNN:** dibandingkan antara baseline dan class weight.\n"
+            "- **XGBoost:** baseline, scale pos weight, dan kandidat terbaik hyperparameter tuning training penuh.\n"
+            "- **Preprocessing:** fit hanya pada training; validation dan testing menggunakan transform yang sama.\n"
+            "- **Threshold:** dipilih berdasarkan F1-score fraud pada validation, bukan testing."
         )
-        st.caption("Dari seluruh pengajuan, 98,8971% berlabel bukan fraud dan 1,1029% berlabel fraud. Rasionya 89,67 banding 1.")
-    ui_subheader("Pembagian data", icon=":material/donut_small:")
-    splits = pd.DataFrame([
-        {"Split": "Training", "Data": 700000, "Fraud": 7720, "Proporsi": 70},
-        {"Split": "Validation", "Data": 100000, "Fraud": 1103, "Proporsi": 10},
-        {"Split": "Testing", "Data": 200000, "Fraud": 2206, "Proporsi": 20}
-    ])
-    left, right = st.columns([1, 1])
-    with left:
-        base = alt.Chart(splits).encode(
-            y=alt.Y("Split:N", title=None, sort=["Training","Validation","Testing"]),
-            x=alt.X("Proporsi:Q", title="Proporsi dataset (%)", scale=alt.Scale(domain=[0, 100])),
-            color=alt.Color("Split:N", scale=alt.Scale(domain=["Training", "Validation", "Testing"],
-                                                        range=[CHART_GOLD, CHART_NEUTRAL, "#B89458"]), legend=None),
-            tooltip=["Split:N", "Data:Q", "Fraud:Q", "Proporsi:Q"]
-        )
-        bars = base.mark_bar(size=26, cornerRadiusEnd=2)
-        labels = base.mark_text(align="left", dx=5, fontSize=12, fontWeight=600).encode(
-            text=alt.Text("Proporsi:Q", format=".0f"), color=alt.value(CHART_INK))
-        show_chart(bars + labels, 180)
-    with right:
-        st.dataframe(splits, hide_index=True, width="stretch")
-    st.markdown(
-        "- **FNN:** dibandingkan antara baseline dan class weight.\n"
-        "- **XGBoost:** baseline, scale pos weight, dan kandidat terbaik hyperparameter tuning training penuh.\n"
-        "- **Preprocessing:** fit hanya pada training; validation dan testing menggunakan transform yang sama.\n"
-        "- **Threshold:** dipilih berdasarkan F1-score fraud pada validation, bukan testing."
-    )
-    ui_subheader("Arsitektur model", icon=":material/account_tree:")
-    left, right = st.columns(2)
-    with left:
-        with st.container(border=True):
-            st.markdown("**Feedforward Neural Network (FNN)**")
-            st.write("Input hasil preprocessing → Dense 128 (ReLU) → BatchNorm → Dropout 0,30 → Dense 64 (ReLU) → Dropout 0,20 → Dense 32 (ReLU) → Dense 1 (Sigmoid).")
-            st.caption("Adam (learning rate 0,001), binary cross-entropy, maksimum 30 epoch, early stopping berdasarkan PR-AUC validation, batch size 2048.")
-    with right:
-        with st.container(border=True):
-            st.markdown("**XGBoost**")
-            st.write("Ensemble pohon keputusan gradient boosting, objective binary:logistic, histogram-based tree building.")
-            config = meta["xgboost"].get("hyperparameters")
-            if config:
-                st.caption(f"Model aktif: {meta['xgboost']['variant']} · max_depth {config['max_depth']} · learning_rate {config['learning_rate']} · min_child_weight {config['min_child_weight']} · reg_lambda {config['reg_lambda']}.")
-                st.caption(f"Maksimum {config['n_estimators']} estimators; {meta['xgboost']['best_iteration']+1} boosting rounds aktif; subsample {config['subsample']}; colsample_bytree {config['colsample_bytree']}; early stopping {config['early_stopping_rounds']} putaran menurut AUCPR validation.")
-            else:
-                st.caption("Maksimum 500 pohon, depth 6, learning rate 0,05, subsample 0,8, colsample_bytree 0,8; early stopping 25 putaran menurut AUCPR validation.")
-    st.caption("FNN merupakan deep learning; XGBoost merupakan ensemble gradient boosting yang tercantum sebagai pilihan model tabular pada modul UAP.")
+    with model_tab:
+        ui_subheader("Arsitektur model", icon=":material/account_tree:")
+        left, right = st.columns(2)
+        with left:
+            with st.container(border=True):
+                st.markdown("**Feedforward Neural Network (FNN)**")
+                st.write("Input hasil preprocessing → Dense 128 (ReLU) → BatchNorm → Dropout 0,30 → Dense 64 (ReLU) → Dropout 0,20 → Dense 32 (ReLU) → Dense 1 (Sigmoid).")
+                st.caption("Adam (learning rate 0,001), binary cross-entropy, maksimum 30 epoch, early stopping berdasarkan PR-AUC validation, batch size 2048.")
+        with right:
+            with st.container(border=True):
+                st.markdown("**XGBoost**")
+                st.write("Ensemble pohon keputusan gradient boosting, objective binary:logistic, histogram-based tree building.")
+                config = meta["xgboost"].get("hyperparameters")
+                if config:
+                    st.caption(f"Model aktif: {meta['xgboost']['variant']} · max_depth {config['max_depth']} · learning_rate {config['learning_rate']} · min_child_weight {config['min_child_weight']} · reg_lambda {config['reg_lambda']}.")
+                    st.caption(f"Maksimum {config['n_estimators']} estimators; {meta['xgboost']['best_iteration']+1} boosting rounds aktif; subsample {config['subsample']}; colsample_bytree {config['colsample_bytree']}; early stopping {config['early_stopping_rounds']} putaran menurut AUCPR validation.")
+                else:
+                    st.caption("Maksimum 500 pohon, depth 6, learning rate 0,05, subsample 0,8, colsample_bytree 0,8; early stopping 25 putaran menurut AUCPR validation.")
+        st.caption("FNN merupakan deep learning; XGBoost merupakan ensemble gradient boosting yang tercantum sebagai pilihan model tabular pada modul UAP.")
 
-    ui_subheader("Hasil validation", icon=":material/rule:")
-    validation_display = validation.copy()
-    st.dataframe(
-        validation_display, hide_index=True, width="stretch",
-        column_config={
-            "Threshold optimal": st.column_config.NumberColumn(format="%.5f"),
-            "F1 validation @ 0.5": st.column_config.NumberColumn(format="%.5f"),
-            "F1 validation @ optimal": st.column_config.NumberColumn(format="%.5f"),
-            "AP validation": st.column_config.NumberColumn(format="%.5f"),
-        }
-    )
-    st.write(f"Model utama dari dua model aktif, dipilih berdasarkan AP validation: **{meta['recommended_model']}**.")
-    ui_subheader("Perubahan threshold pada model utama", icon=":material/tune:")
-    compared = test[test["Model"] == meta["recommended_model"]].set_index("Threshold mode")
-    st.dataframe(
-        compared[["Threshold", "Precision", "Recall", "F1-score", "AP", "FP", "FN", "TP"]].round(5),
-        width="stretch"
-    )
-    st.caption("Pembobotan kelas tidak menjamin semua metrik meningkat; pemilihan model mengikuti hasil validation.")
-    show_tuning_experiment(meta)
+    with evaluation_tab:
+        st.caption("Data validasi digunakan untuk memilih batas keputusan dan konfigurasi. Hasil akhir diukur pada data uji terpisah.")
+        ui_subheader("Hasil validasi", icon=":material/rule:")
+        validation_display = validation.copy()
+        st.dataframe(
+            validation_display, hide_index=True, width="stretch",
+            column_config={
+                "Threshold optimal": st.column_config.NumberColumn(format="%.5f"),
+                "F1 validation @ 0.5": st.column_config.NumberColumn(format="%.5f"),
+                "F1 validation @ optimal": st.column_config.NumberColumn(format="%.5f"),
+                "AP validation": st.column_config.NumberColumn(format="%.5f"),
+            }
+        )
+        st.write(f"Model utama dari dua model aktif, dipilih berdasarkan AP validation: **{meta['recommended_model']}**.")
+        ui_subheader("Perubahan threshold pada model utama", icon=":material/tune:")
+        compared = test[test["Model"] == meta["recommended_model"]].set_index("Threshold mode")
+        st.dataframe(
+            compared[["Threshold", "Precision", "Recall", "F1-score", "AP", "FP", "FN", "TP"]].round(5),
+            width="stretch"
+        )
+        st.caption("Pembobotan kelas tidak menjamin semua metrik meningkat; pemilihan model mengikuti hasil validation.")
+        show_tuning_experiment(meta)
+    st.divider()
     ui_subheader("Sumber dan keterbatasan", icon=":material/info:")
     st.markdown(
         "[Bank Account Fraud Dataset (NeurIPS 2022) — Kaggle]"
