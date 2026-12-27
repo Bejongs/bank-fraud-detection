@@ -6,8 +6,8 @@ import hashlib
 import io
 import inspect
 import json
+from html import escape
 from pathlib import Path
-from textwrap import dedent
 
 import altair as alt
 import joblib
@@ -38,13 +38,13 @@ MODEL_SHORT = {
     "XGBoost tuned": "XGB Tuned",
 }
 MODEL_ORDER = list(MODEL_SHORT.values())
-CHART_COLORS = ["#82929F", "#AEC3CB", "#A3834D", "#C6A35D", "#F4D994"]
-CHART_GOLD = "#E9C879"
+CHART_COLORS = ["#8999A8", "#BCCFDC", "#A58354", "#CFAC72", "#F6D38C"]
+CHART_GOLD = "#E7BF78"
 CHART_RISK = "#EF9F91"
 CHART_NEUTRAL = "#94A6B0"
-CHART_INK = "#F5F1E8"
-CHART_MUTED = "#C4BBAA"
-CHART_GUIDE = "#403B31"
+CHART_INK = "#F4F3ED"
+CHART_MUTED = "#BFC3C7"
+CHART_GUIDE = "#37393B"
 DEMO_CSV = """fraud_bool,income,name_email_similarity,prev_address_months_count,current_address_months_count,customer_age,days_since_request,intended_balcon_amount,payment_type,zip_count_4w,velocity_6h,velocity_24h,velocity_4w,bank_branch_count_8w,date_of_birth_distinct_emails_4w,employment_status,credit_risk_score,email_is_free,housing_status,phone_home_valid,phone_mobile_valid,bank_months_count,has_other_cards,proposed_credit_limit,foreign_request,source,session_length_in_minutes,device_os,keep_alive_session,device_distinct_emails_8w,device_fraud_count,month
 1,0.5,0.0451332047110665,-1,217,60,1.2687370918397989,26.13465358776387,AA,4454,9689.541059990344,5915.705571686999,4778.142569845845,11,2,CC,228,1,BC,1,0,10,0,2000.0,1,INTERNET,6.400217589880231,windows,0,1,0,0
 1,0.7000000000000001,0.7122361959995788,-1,70,50,0.0048034998381177,-0.8051914271872183,AB,1305,5441.677442393661,5588.52168418597,6321.813405707556,799,9,CA,167,1,BB,0,1,2,0,500.0,0,INTERNET,1.7243248771172193,windows,1,1,0,0
@@ -62,228 +62,175 @@ DEMO_CSV = """fraud_bool,income,name_email_similarity,prev_address_months_count,
 STYLE = """
 <style>
 :root {
-    --bg: #0B0B0A;
-    --surface: #141310;
-    --surface-raised: #201D18;
-    --ink: #F5F1E8;
-    --muted: #B9B0A0;
-    --gold: #DDBB73;
-    --gold-light: #F3D99D;
-    --rule: #3B3428;
-    --rule-strong: #68583C;
-    --risk: #F0A28F;
-    --display: Georgia, 'Times New Roman', serif;
-    --sans: 'Segoe UI', 'Source Sans Pro', Arial, sans-serif;
+    --ink:#f4f3ed; --muted:#afb2b5; --gold:#e7bf78; --rule:#343638;
+    --paper:#101112; --surface:#1c1e20;
 }
-.stApp, [data-testid="stAppViewContainer"] {
-    background: var(--bg); color: var(--ink); font-family: var(--sans);
-}
-[data-testid="stHeader"] { background: var(--bg); }
+.stApp, [data-testid="stHeader"] {background:var(--paper); color:var(--ink)}
 [data-testid="stMainBlockContainer"], .block-container {
-    max-width: 1304px; padding: 3.7rem clamp(1rem,4.6vw,4rem) 3.5rem;
+    max-width:1290px; padding:3.6rem clamp(1rem,5vw,4.25rem) 2.5rem;
 }
-[data-testid="stVerticalBlock"] { min-width: 0; }
-[data-testid="stColumn"] { min-width: 0; }
-.stMarkdown, [data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"] {font-family: var(--sans);}
-.stMarkdown p, [data-testid="stMarkdownContainer"] li {line-height: 1.62;}
-.stMarkdown h1, .stMarkdown h2, .stMarkdown h3, [data-testid="stHeading"] h1,
-[data-testid="stHeading"] h2, [data-testid="stHeading"] h3 {
-    font-family: var(--sans); color: var(--ink); letter-spacing: -.025em; font-weight: 650;
+[data-testid="stColumn"], [data-testid="stVerticalBlock"] {min-width:0}
+.stMarkdown p, .stMarkdown li {line-height:1.55}
+[data-testid="stCaptionContainer"] {opacity:1!important}
+[data-testid="stCaptionContainer"] p {color:var(--muted)!important; font-size:.89rem!important; line-height:1.5}
+[data-testid="stHeading"] h3 {
+    font-size:clamp(1.32rem,2.25vw,1.65rem); font-weight:600; letter-spacing:-.028em;
+    line-height:1.23; padding:.25rem 0 .42rem;
 }
-[data-testid="stHeading"] h2, [data-testid="stHeading"] h3 {
-    font-size: clamp(1.22rem,2.2vw,1.52rem); line-height: 1.3; margin: .18rem 0 .4rem;
+[data-testid="stHeadingIconWrapper"], [data-testid="stHeading"] [data-testid="stIconMaterial"],
+.stMarkdown [data-testid="stIconMaterial"] {color:var(--gold); font-size:1.3rem}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums; letter-spacing:-.035em}
+[data-testid="stMetricLabel"] p {color:var(--muted)}
+button[kind="primary"], button[kind="secondary"], [data-testid="stDownloadButton"] button {
+    min-height:44px; padding:.55rem 1.1rem; border-radius:6px; transition:background-color .15s ease;
 }
-.site-name {display:flex; align-items:center; gap: .85rem; color:var(--ink); font-size:1.04rem; font-weight:650; letter-spacing:-.025em; line-height:1.4;}
-.brand-mark {width:42px;height:42px; flex:0 0 42px; display:grid;place-items:center; position:relative; border:1px solid var(--rule-strong);border-radius:9px;background:var(--surface);}
-.brand-mark::before {content:"";display:block;width:22px;height:25px; background:var(--gold);clip-path:polygon(50% 0,94% 16%,88% 61%,50% 100%,12% 61%,6% 16%);}
-.brand-mark::after {content:"";position:absolute;inset:15px 14px 15px 13px; border-left:2px solid #18140D; border-bottom:2px solid #18140D; transform:rotate(-45deg) translateY(-1px);}
-.site-name small {display:block;color:var(--muted);font-size:.72rem;font-weight:450;line-height:1.35;letter-spacing:.01em;margin-top:.12rem;}
-.st-key-site_navigation [role="radiogroup"] {justify-content:flex-end;gap:.3rem;flex-wrap:wrap; min-height:44px;align-items:center;}
-.st-key-site_navigation [data-baseweb="radio"] {margin:0;position:relative; min-height:44px;padding:.58rem .95rem;border:1px solid transparent;border-radius:5px; transition:background .16s,border-color .16s;cursor:pointer;}
-.st-key-site_navigation [data-baseweb="radio"] > div:first-child {position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;}
-.st-key-site_navigation [data-baseweb="radio"] p {margin:0; font-weight:550; color:var(--muted);white-space:nowrap;font-size:.9rem;}
-.st-key-site_navigation label:has(input:checked) {background:#2C2519;border-color:var(--rule-strong);}
-.st-key-site_navigation label:has(input:checked) p {color:var(--gold-light);}
-.st-key-site_navigation label:hover {background:var(--surface-raised);}
-.st-key-site_navigation label:focus-within {outline:2px solid var(--gold-light);outline-offset:3px;}
-.nav-divider {height:1px;background:var(--rule);margin:.7rem 0 1.4rem;}
-/* Hero: the data distribution is the signature element, not a fictitious banking card. */
-.st-key-hero_section {padding:clamp(.65rem,2vw,1.4rem) 0 1.6rem;}
-.st-key-hero_section [data-testid="stHorizontalBlock"] {align-items:center;gap:clamp(1.35rem,4.5vw,3.5rem);}
-.hero-copy {padding:.3rem 0 0;}
-.hero-kicker {color:var(--gold);font-size:.88rem;font-weight:550;letter-spacing:.01em;margin:0 0 1rem;display:flex;align-items:center;gap:.6rem;}
-.hero-kicker::before {content:"";width:24px;height:1px;background:var(--gold);}
-.hero-copy h1 {font-family:var(--display)!important;font-weight:400!important;font-size:clamp(2.9rem,4.8vw,4.25rem)!important;letter-spacing:-.055em!important;line-height:1.04!important;color:var(--ink)!important;margin:0 0 1.12rem!important;padding:0!important;}
-.hero-copy p {color:var(--muted);font-size:1.025rem;line-height:1.65;max-width:48ch;margin:0 0 .05rem;}
-.hero-note {margin:.28rem 0 0;color:var(--muted);font-size:.78rem;line-height:1.5;max-width:52ch;}
-.card-scene {max-width:490px;margin:0 auto;width:100%;}
-.risk-panel {position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--rule-strong);border-radius:12px;padding:1.4rem 1.45rem 1.15rem;background:radial-gradient(ellipse at 50% 37%, #2A2419 0, #181612 47%, #141310 76%);}
-.card-top {display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;border-bottom:1px solid var(--rule);padding-bottom:.9rem;}
-.card-top strong {font-size:.94rem;color:var(--ink);font-weight:650;}
-.card-top small {font-size:.75rem;color:var(--muted);text-align:right;}
-.card-data {display:flex;justify-content:center;align-items:center;padding:1.2rem .3rem 1.3rem;}
-.fraud-ring {position:relative; width:176px; max-width:100%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:conic-gradient(from -90deg, var(--risk) 0 1.1029%, #BDA16B 1.1029% 100%); box-shadow:0 0 0 7px #DDBB7310, 0 0 0 8px #DDBB7324;}
-.fraud-ring::before {content:"";position:absolute;inset:11px;border-radius:50%;background:#1B1813;border:1px solid #57472E;}
-.ring-copy {position:relative;text-align:center;min-width:0;}
-.card-rate {font-family:var(--display);font-size:2.65rem;line-height:1.08;letter-spacing:-.055em;color:var(--ink);font-variant-numeric:tabular-nums;}
-.card-rate-label {font-size:.74rem;color:var(--muted);margin-top:.4rem;}
-.card-distribution {display:grid;grid-template-columns:1fr 1fr;gap:1rem;border-top:1px solid var(--rule);padding-top:.85rem;}
-.legend-item {display:flex;gap:.5rem;align-items:flex-start;min-width:0;}
-.legend-item::before {content:"";width:7px;height:7px;flex:0 0 7px;margin-top:.37rem;border-radius:2px;background:#BDA16B;}
-.legend-item.is-risk::before {background:var(--risk);}
-.legend-item strong {display:block;color:var(--ink);font-size:1.08rem;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;}
-.legend-item small {display:block;color:var(--muted);font-size:.75rem;line-height:1.4;margin-top:.26rem;}
-.model-chip {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0 0;margin-top:.85rem;border-top:1px solid var(--rule);}
-.model-chip strong {color:var(--gold-light);font-size:.89rem;font-weight:600;white-space:nowrap;}
-.model-chip small {color:var(--muted);font-size:.72rem;text-align:right;line-height:1.4;}
-.stat-strip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 1.8rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.25rem 0;}
-.stat-strip > div {padding:1.05rem clamp(.65rem,2.1vw,1.45rem);border-right:1px solid var(--rule);min-width:0;}
-.stat-strip > div:first-child {padding-left:0;}
-.stat-strip > div:last-child {border-right:0;}
-.stat-strip strong {display:block;font-size:clamp(1.55rem,2.55vw,2.05rem);color:var(--ink);font-family:var(--sans);font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.055em;line-height:1.2;}
-.stat-strip > div:last-child strong {color:var(--gold-light);}
-.stat-strip span {display:block;color:var(--muted);font-size:.78rem;line-height:1.4;font-weight:450;margin-top:.42rem;overflow-wrap:anywhere;}
-.section-heading {padding:.65rem 0 1.12rem;border-bottom:1px solid var(--rule);margin-bottom:.6rem;}
-.section-heading h1 {font-family:var(--display)!important;color:var(--ink)!important;font-size:clamp(2.2rem,4.3vw,3.4rem)!important;letter-spacing:-.045em!important;line-height:1.13!important;font-weight:400!important;margin:0 0 .5rem!important;padding:0!important;}
-.section-heading p {color:var(--muted);font-size:1rem;line-height:1.5;margin:0;}
-/* Native Streamlit elements: preserve editing, navigation, accessibility and state. */
-[data-testid="stVerticalBlockBorderWrapper"] {background:var(--surface);border-color:var(--rule)!important;border-radius:10px!important;}
-[data-testid="stVerticalBlockBorderWrapper"] > [data-testid="stVerticalBlock"], [data-testid="stVerticalBlock"][style*="border"] {border-color:var(--rule)!important;border-radius:10px!important;background:var(--surface);}
-[data-testid="stLayoutWrapper"]:has(> [data-testid="stVerticalBlock"][style*="border"]) {min-width:0;}
-[data-testid="stMetric"] {background:var(--surface);border-top:1px solid var(--rule-strong);padding:.88rem 1rem;min-height:100%;border-radius:0 0 7px 7px;}
-[data-testid="stMetricValue"] {color:var(--gold-light);font-family:var(--sans);font-size:clamp(1.45rem,2.6vw,2rem);font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums;}
-[data-testid="stMetricLabel"] {color:var(--muted);}
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:var(--muted);font-size:.82rem;line-height:1.5;}
-[data-testid="stVegaLiteChart"] {margin:.3rem 0 .6rem;min-width:0;}
-[data-testid="stExpander"] details {background:var(--surface);border:1px solid var(--rule);border-radius:7px;}
-[data-testid="stExpander"] summary {min-height:44px;}
-[data-testid="stFileUploaderDropzone"] {background:var(--surface-raised);border:1px dashed var(--rule-strong);border-radius:8px;}
-[data-testid="stBaseButton-primary"], .stButton button[kind="primary"] {color:#17130B!important;background:var(--gold);border:1px solid var(--gold);border-radius:6px;min-height:46px;font-weight:650;padding:.64rem 1.2rem;transition:background .15s,border-color .15s;}
-[data-testid="stBaseButton-primary"] p {color:#17130B!important;font-weight:650;}
-[data-testid="stBaseButton-primary"]:hover {background:var(--gold-light);border-color:var(--gold-light);}
-[data-testid="stBaseButton-secondary"], [data-testid="stDownloadButton"] button {background:var(--surface-raised);border:1px solid var(--rule-strong);border-radius:6px;color:var(--ink);min-height:44px;padding:.5rem .9rem;}
-[data-testid="stBaseButton-secondary"]:hover, [data-testid="stDownloadButton"] button:hover {color:var(--gold-light);border-color:var(--gold);}
-button:not(:disabled), [role="button"] {cursor:pointer;}
-button:disabled {cursor:not-allowed;}
-button:focus-visible, a:focus-visible, [data-baseweb="radio"]:focus-within, [data-baseweb="checkbox"]:focus-within, [data-baseweb="select"]:focus-within {outline:2px solid var(--gold-light)!important;outline-offset:3px;}
-[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"] {background:var(--surface-raised);border-color:var(--rule-strong);border-radius:6px;min-height:44px;}
-[data-testid="stRadio"] [data-baseweb="radio"] {min-height:44px;align-items:center;}
-[data-testid="stCheckbox"] label {min-height:44px;display:flex;align-items:center;}
-[data-testid="stDataFrame"], [data-testid="stDataEditor"] {border:1px solid var(--rule);border-radius:7px;overflow:hidden;max-width:100%;}
-hr {border-color:var(--rule)!important;margin:1.1rem 0!important;}
-.footer-note {border-top:1px solid var(--rule);color:var(--muted);padding-top:.95rem;margin-top:1.6rem;font-size:.78rem;line-height:1.5;}
-@media (max-width: 1024px) {
-    [data-testid="stMainBlockContainer"], .block-container {padding-left:2rem;padding-right:2rem;}
-    .st-key-site_navigation [data-baseweb="radio"] {padding:.55rem .65rem;}
-    .risk-panel {padding:1.05rem 1.1rem;}
-}
-@media (max-width: 800px) {
-    [data-testid="stMainBlockContainer"], .block-container {padding:3.2rem 1.15rem 2.75rem;}
-    [data-testid="stHorizontalBlock"] {flex-wrap:wrap!important;gap:1rem!important;}
-    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width:100%!important;flex:1 1 100%!important;min-width:0!important;}
-    .st-key-site_navigation [role="radiogroup"] {justify-content:flex-start;gap:.3rem;}
-    .st-key-site_navigation [data-baseweb="radio"] {padding:.58rem .78rem;}
-    .hero-copy h1 {font-size:clamp(2.9rem,7.8vw,3.8rem)!important;}
-    .hero-copy {padding:0;}
-    .st-key-hero_section {padding-top:.5rem;}
-    .card-scene {max-width:100%;}
-    .risk-panel {padding:1.2rem 1.2rem 1.05rem;}
-    .stat-strip {grid-template-columns:repeat(2,minmax(0,1fr));}
-    .stat-strip > div:nth-child(2) {border-right:0;}
-    .stat-strip > div:nth-child(3) {padding-left:0;}
-    .stat-strip > div:nth-child(-n + 2) {border-bottom:1px solid var(--rule);}
-    .stat-strip > div {padding:.9rem .75rem;}
-    .nav-divider {margin:.2rem 0 .9rem;}
-}
-@media (max-width: 420px) {
-    [data-testid="stMainBlockContainer"], .block-container {padding-left:1rem;padding-right:1rem;}
-    .st-key-site_navigation [role="radiogroup"] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.15rem;}
-    .st-key-site_navigation [data-baseweb="radio"] {padding:.5rem .38rem;justify-content:center;}
-    .st-key-site_navigation [data-baseweb="radio"] p {font-size:.82rem;}
-    .hero-copy h1 {font-size:2.85rem!important;}
-    .hero-copy p {font-size:1rem;}
-    .card-top small {font-size:.7rem;}
-    .risk-panel {padding:1.05rem .9rem .95rem;}
-    .fraud-ring {width:156px;}
-    .card-rate {font-size:2.35rem;}
-    .stat-strip span {font-size:.73rem;}
-}
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
-}
-/* Current Streamlit radio markup and caption opacity overrides. */
-.st-key-site_navigation {width:100%!important;align-self:stretch!important;}
-.st-key-site_navigation [data-testid="stRadioGroup"] {display:flex!important;justify-content:flex-end;gap:6px;flex-wrap:wrap;align-items:center;}
-.st-key-site_navigation [data-testid="stRadioOption"] {padding:10px 15px!important;min-height:44px;display:flex!important;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background .15s,border-color .15s;}
-.st-key-site_navigation [data-testid="stRadioOption"] > div {gap:0!important;justify-content:center;}
-.st-key-site_navigation [data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {display:none;}
-.st-key-site_navigation [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p {color:var(--muted);font-size:.9rem;font-weight:550;line-height:1.35;white-space:nowrap;}
-.st-key-site_navigation [data-testid="stRadioOption"][data-selected="true"] {background:#2C2519;border-color:var(--rule-strong);}
-.st-key-site_navigation [data-testid="stRadioOption"][data-selected="true"] p {color:var(--gold-light);}
-.st-key-site_navigation [data-testid="stRadioOption"]:hover {background:var(--surface-raised);}
-.st-key-site_navigation [data-testid="stRadioOption"]:focus-within {outline:2px solid var(--gold-light);outline-offset:3px;}
-[data-testid="stRadioOption"] {min-height:44px;display:flex;align-items:center;}
-[data-testid="stCaptionContainer"] {opacity:1!important;}
-[data-testid="stCaptionContainer"] p {color:var(--muted)!important;font-family:var(--sans);font-size:.86rem!important;line-height:1.55;}
-.stMarkdown p.hero-note {font-size:.79rem!important;}
-[data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] > [data-testid="stHeading"]) {background:var(--surface);border-color:var(--rule)!important;}
-@media (max-width:800px){
-  .st-key-site_navigation [data-testid="stRadioGroup"] {justify-content:flex-start;}
-  .st-key-site_navigation [data-testid="stRadioOption"] {padding:9px 12px!important;}
-}
-@media (max-width:420px){
-  .st-key-site_navigation [data-testid="stRadioGroup"] {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
-  .st-key-site_navigation [data-testid="stRadioOption"] {padding:9px 5px!important;}
-  .st-key-site_navigation [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p {font-size:.82rem;}
-}
+button[kind="primary"] {background:var(--gold);color:#1b170f;border-color:var(--gold)}
+button[kind="primary"]:hover {background:#f4d69c;border-color:#f4d69c;color:#100f0c}
+button[kind="primary"] p {font-weight:600}
+button:focus-visible {outline:2px solid var(--gold)!important;outline-offset:3px}
+[data-testid="stExpander"] details {border:1px solid var(--rule);border-radius:6px}
+[data-testid="stExpander"] summary {min-height:44px}
+[data-testid="stRadioOption"] {min-height:42px;display:flex;align-items:center}
+hr {border-color:var(--rule)!important;margin:.75rem 0!important}
 
-/* Precision dashboard — local Material Symbols, refined analytical surfaces. */
-.ui-material {font-family:"Material Symbols Rounded"!important;font-weight:400!important; font-style:normal;
-  font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24;
-  line-height:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:normal;color:var(--gold);}
-.card-top strong,.model-chip strong {display:flex;gap:.55rem;align-items:center;}
-.card-top .ui-material,.model-chip .ui-material {font-size:20px;}
-.kpi-icon {width:33px;height:33px;border:1px solid #6A5835;border-radius:9px;background:#282116;font-size:20px;margin-bottom:10px;}
-.stat-strip {padding:.35rem 0 0;}
-.stat-strip > div {padding-top:1rem;padding-bottom:1.25rem;}
-.stat-strip > div:last-child .kpi-icon {background:#3B2D14;color:var(--gold-light);}
-.section-heading .page-glyph {font-size:30px;border:1px solid var(--rule-strong);border-radius:12px;background:#282116;width:48px;height:48px;float:left;margin:.16rem 1rem .1rem 0;}
-.section-heading p {clear:both;}
-[data-testid="stHeading"] [data-testid="stIconMaterial"], [data-testid="stHeading"] .material-icons,
-[data-testid="stHeading"] span[class*="material"], [data-testid="stHeading"] svg[data-testid="stIconMaterial"] {color:var(--gold)!important;}
-[data-testid="stHeading"] h3 {line-height:1.42;}
-[data-testid="stHeadingWithActionElements"] h3 > span[data-testid="stIconMaterial"] {background:#2C2519;border:1px solid var(--rule-strong);padding:6px;border-radius:8px;margin-right:8px;}
-.st-key-site_navigation [data-testid="stRadioOption"] p::before {
-  font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;font-size:20px;line-height:1;
-  font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24;
-  display:inline-block;vertical-align:-4px;margin-right:7px;letter-spacing:normal;color:var(--gold);}
-.st-key-site_navigation [data-testid="stRadioGroup"] > div:nth-child(1) [data-testid="stRadioOption"] p::before {content:"monitoring";}
-.st-key-site_navigation [data-testid="stRadioGroup"] > div:nth-child(2) [data-testid="stRadioOption"] p::before {content:"compare_arrows";}
-.st-key-site_navigation [data-testid="stRadioGroup"] > div:nth-child(3) [data-testid="stRadioOption"] p::before {content:"account_tree";}
-[data-testid="stMetric"] {border:1px solid var(--rule);border-radius:10px!important;background:linear-gradient(150deg,#201B12 0,#141310 70%);padding:1.05rem 1rem;}
-[data-testid="stMetricValue"] {color:var(--gold-light);}
-[data-testid="stVegaLiteChart"] {background:#13120F;border:1px solid #302A20;border-radius:10px;padding:.35rem 0;}
-[data-testid="stVegaLiteChart"] svg {max-width:100%;}
-.risk-panel {background:radial-gradient(ellipse at 50% 34%,#332812 0,#1B1812 46%,#141310 79%);}
-.fraud-ring {box-shadow:0 0 0 7px #DDBB7310,0 0 0 8px #DDBB7324,0 0 28px #DDBB7318;}
-@media (max-width:800px){.st-key-site_navigation {margin-top:10px;} .card-scene {margin-top:10px;} .kpi-icon {margin-bottom:7px;}}
-@media (max-width:420px){
-  .st-key-site_navigation [data-testid="stRadioOption"] p::before {display:block;font-size:19px;margin:0 auto 5px;text-align:center;}
-  .st-key-site_navigation [data-testid="stRadioOption"] p {text-align:center;}
-  .st-key-site_navigation [data-testid="stRadioOption"] {min-height:55px;}
-  .section-heading .page-glyph {width:38px;height:38px;font-size:23px;margin-right:.7rem;}
-  [data-testid="stVegaLiteChart"] {padding:.3rem 0;}
-  .stat-strip > div {padding-bottom:.9rem;}
+/* Brand and keyboard-accessible Streamlit navigation */
+.site-name {display:flex;gap:.75rem;align-items:center;font-size:1.18rem;font-weight:650;letter-spacing:-.03em;min-height:46px}
+.brand-mark {display:flex;align-items:flex-end;gap:3px;height:25px;width:28px;transform:skew(-16deg);margin-left:3px}
+.brand-mark i {width:6px;height:100%;background:var(--gold)}
+.brand-mark i:first-child {height:52%}
+.brand-mark i:nth-child(2) {height:76%}
+.st-key-site_navigation {width:100%!important;align-self:stretch!important}
+.st-key-site_navigation :is([role="radiogroup"], [data-testid="stRadioGroup"]) {
+    display:flex!important;justify-content:flex-end;align-items:center;gap:clamp(1.3rem,3vw,2.6rem)
 }
-/* Ensure KPI glyphs are centered, not styled as KPI captions. */
-.stat-strip .kpi-icon {display:inline-flex!important;align-items:center;justify-content:center;font-size:21px!important;line-height:1!important;color:var(--gold)!important;margin:0 0 10px!important;}
-[data-testid="stHeadingIconWrapper"] {display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 32px;background:#2B2317;border:1px solid var(--rule-strong);border-radius:8px;margin-right:9px!important;vertical-align:middle;}
-[data-testid="stHeadingIcon"] {color:var(--gold)!important;font-size:22px!important;line-height:1!important;}
-[data-testid="stMarkdownContainer"] span[aria-hidden="true"][translate="no"] {color:var(--gold);}
+.st-key-site_navigation :is([data-baseweb="radio"], [data-testid="stRadioOption"]) {
+    position:relative;display:flex!important;align-items:center;justify-content:center;min-height:46px;
+    padding:0!important;margin:0!important;cursor:pointer;
+}
+.st-key-site_navigation [data-baseweb="radio"] > div:first-child {position:absolute;opacity:0;width:1px;height:1px}
+.st-key-site_navigation [data-testid="stRadioOption"] > div {gap:0!important;justify-content:center}
+.st-key-site_navigation [data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {display:none}
+.st-key-site_navigation :is([data-testid="stRadioOption"], [data-baseweb="radio"]) p {
+    font-size:.98rem;color:var(--muted);line-height:1.3;white-space:nowrap;font-weight:500;margin:0;
+}
+.st-key-site_navigation label:is([data-selected="true"],:has(input:checked)) p {color:var(--gold);font-weight:600}
+.st-key-site_navigation label:is([data-selected="true"],:has(input:checked))::after {
+    content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--gold)
+}
+.st-key-site_navigation label:hover p {color:var(--ink)}
+.st-key-site_navigation label:is([data-focus-visible="true"],[data-baseweb="radio"]:has(input:focus-visible)) {outline:2px solid var(--gold);outline-offset:2px}
+.nav-divider {border-bottom:1px solid var(--rule);margin-top:-1rem}
+
+/* The dot plot and its legend share a single data scale. */
+.st-key-hero_section {padding:clamp(1.15rem,2.5vw,2.25rem) 0 1.15rem}
+.st-key-hero_section [data-testid="stHorizontalBlock"] {align-items:center}
+.hero-copy h1, .section-heading h1 {
+    font-size:clamp(2.4rem,4.65vw,3.95rem);line-height:1.02;
+    letter-spacing:-.046em;font-weight:600;color:var(--ink);padding:0;margin:0;
+}
+.hero-copy h1 em {color:var(--gold);font-family:Georgia,"Times New Roman",serif;font-weight:400}
+.hero-copy p, .section-heading p {
+    max-width:49ch;margin:1rem 0 .42rem;line-height:1.48;font-size:1.07rem;color:#bdbfc1;
+}
+.stMarkdown p.hero-note {font-size:.82rem;color:var(--muted);line-height:1.4;margin:-.28rem 0 0}
+.distribution {width:100%;font-variant-numeric:tabular-nums}
+.plot-head, .plot-key {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.plot-head {font-size:.91rem;color:var(--muted)}
+.plot-head strong {font-size:1.07rem;color:var(--ink);font-weight:600}
+.plot-head b {color:var(--gold);font-weight:600}
+.distribution svg {display:block;width:100%;height:auto;margin:1rem 0}
+.plot-key {font-size:.94rem;color:var(--ink)}
+.plot-key span {display:inline-flex;align-items:center;gap:.45rem}
+.plot-key span:before {content:"";display:inline-block;width:8px;height:8px;background:#717780;border-radius:50%}
+.plot-key span:first-child {color:var(--gold)}
+.plot-key span:first-child:before {background:var(--gold)}
+.stat-strip {display:grid;grid-template-columns:1.12fr .9fr 1fr 1.28fr;border-block:1px solid var(--rule);padding:1.2rem 0;margin:.6rem 0 .4rem}
+.stat-strip div {display:flex;flex-direction:column;justify-content:space-between;gap:.3rem}
+.stat-strip div+div {padding-left:clamp(1rem,3vw,3.2rem);border-left:1px solid var(--rule)}
+.stat-strip span {font-size:.96rem;color:var(--muted)}
+.stat-strip strong {font-weight:550;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;font-size:clamp(1.85rem,2.7vw,2.4rem)}
+.stat-strip div:last-child strong {color:var(--gold)}
+.section-heading {margin:1.6rem 0 .1rem}
+.section-heading h1 {font-size:clamp(2rem,3.65vw,3.1rem)}
+.section-heading p {max-width:65ch;margin-bottom:0}
+.st-key-analysis, .st-key-matrices, .st-key-weights, .st-key-features, .st-key-conclusion, .st-key-tuned {
+    padding:1.65rem 0 .8rem;border-top:1px solid var(--rule)
+}
+.st-key-analysis {border:0;padding-top:.65rem}
+.st-key-analysis_head [data-testid="stHorizontalBlock"] {align-items:center}
+.st-key-mode_control {width:100%!important}
+.st-key-mode_control [role="radiogroup"] {justify-content:flex-end}
+.footer-note {margin-top:2rem;padding:1.4rem 0 0;border-top:1px solid var(--rule);color:var(--muted);font-size:.88rem}
+@media(max-width:800px){
+    [data-testid="stMainBlockContainer"], .block-container {padding:3.25rem 1.2rem 2rem}
+    [data-testid="stHorizontalBlock"] {flex-wrap:wrap!important;gap:.85rem!important}
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width:100%!important;flex:1 1 100%!important}
+    .st-key-site_navigation :is([role="radiogroup"], [data-testid="stRadioGroup"]) {justify-content:space-between;gap:.25rem}
+    .st-key-site_navigation :is([data-testid="stRadioOption"],[data-baseweb="radio"]) p {font-size:clamp(.86rem,3.75vw,1rem)}
+    .st-key-mode_control [role="radiogroup"] {justify-content:flex-start}
+    .site-name {min-height:34px}
+    .st-key-hero_section {padding:.65rem 0 0}
+    .hero-copy h1 {font-size:clamp(2rem,9.1vw,3.3rem)}
+    .hero-copy p, .section-heading p {font-size:1rem;margin-top:.85rem}
+    .distribution {margin-top:.95rem}
+    .plot-head, .plot-key {font-size:.84rem}
+    .plot-head strong {font-size:1rem}
+    .distribution svg {margin:.6rem 0}
+    .stat-strip {grid-template-columns:1fr 1fr;gap:1.12rem 0;padding:1rem 0}
+    .stat-strip div:nth-child(3) {border:0;padding-left:0}
+    .stat-strip span {font-size:.86rem;line-height:1.25}
+    .stat-strip strong {font-size:1.8rem}
+    .st-key-analysis, .st-key-matrices, .st-key-weights, .st-key-features, .st-key-conclusion, .st-key-tuned {padding:.92rem 0 .4rem}
+}
+@media(prefers-reduced-motion:reduce){
+    .stApp *, .stApp *::before, .stApp *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+.st-key-active_models, .st-key-study_stats {
+    border-block:1px solid var(--rule);padding:1rem 0;margin:.45rem 0 .7rem;
+}
+.model-readout {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.model-readout strong {font-size:1.12rem;font-weight:600}
+.model-readout span {color:var(--muted);font-size:.92rem}
+.model-readout b {color:var(--gold);font-variant-numeric:tabular-nums;font-weight:600;margin-left:.3rem}
+.st-key-source_tools [data-testid="stHorizontalBlock"], .st-key-input_grid [data-testid="stHorizontalBlock"] {align-items:center}
+.st-key-source_tools [data-testid="stColumn"]:last-child [data-testid="stElementContainer"],
+.st-key-input_grid [data-testid="stColumn"]:last-child [data-testid="stElementContainer"] {align-self:flex-end}
+.st-key-input_grid {padding-top:1rem;border-top:1px solid var(--rule)}
+.st-key-hero_predict {margin-top:.38rem}
+@media(max-width:800px){
+    .model-readout strong {font-size:1rem}
+    .model-readout span {font-size:.85rem}
+    .st-key-source_tools [data-testid="stColumn"]:last-child [data-testid="stElementContainer"],
+    .st-key-input_grid [data-testid="stColumn"]:last-child [data-testid="stElementContainer"] {align-self:flex-start}
+}
+.st-key-active_models [data-testid="stHorizontalBlock"] {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.25rem!important;
+}
+.st-key-active_models [data-testid="stColumn"] {width:100%!important;min-width:0!important}
+.model-readout {padding:.32rem 0}
+@media(max-width:800px) {
+    .st-key-active_models [data-testid="stHorizontalBlock"] {grid-template-columns:1fr;gap:0!important}
+    .section-heading {margin-top:.85rem}
+}
+@media(min-width:360px) and (max-width:800px) {
+    .st-key-input_grid [data-testid="stHorizontalBlock"] {
+        display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:.2rem!important;
+    }
+    .st-key-input_grid [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width:100%!important;min-width:0!important}
+    .st-key-input_grid [data-testid="stHeading"] h3 {font-size:1.13rem}
+    .st-key-input_grid button p {font-size:.89rem}
+}
+.study-list {margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.study-list dt {color:var(--muted);font-weight:400;font-size:.96rem}
+.study-list dd {margin:0;font-size:2.05rem;font-weight:550;line-height:1.24;letter-spacing:-.035em}
+.study-list div:last-child dd {color:var(--gold)}
+@media(max-width:800px){
+    .study-list {display:flex;flex-direction:column;gap:.45rem}
+    .study-list div {display:flex;justify-content:space-between;align-items:baseline}
+    .study-list dd {font-size:1.45rem}
+}
 </style>
 """
-
-
 
 # Streamlit 1.69 accepts icon= on headings; older installations do not.
 # Keep the visible native heading and use the Markdown icon syntax as fallback.
@@ -313,10 +260,9 @@ def ui_download_button(label: str, *args, icon: str, **kwargs):
 
 
 def page_heading(title: str, description: str = ""):
-    # All callers use static, locally authored UI text.
     st.markdown(
-        f'<header class="section-heading"><span class="page-glyph ui-material" aria-hidden="true">{"compare_arrows" if title.startswith("Prediksi") else "account_tree"}</span><h1>{title}</h1><p>{description}</p></header>',
-        unsafe_allow_html=True
+        f'<div class="section-heading"><h1>{title}</h1><p>{description}</p></div>',
+        unsafe_allow_html=True,
     )
 
 
@@ -324,59 +270,53 @@ def navigate_to(page: str):
     st.session_state["site_navigation"] = page
 
 
+def distribution_plot() -> str:
+    """One thousand dots show the rounded BAF class proportions, not individual records."""
+    # Deliberately illustrative spacing. The axes have no time or location meaning.
+    highlighted = [(7, 2), (27, 1), (44, 4), (16, 6), (36, 8), (3, 11),
+                   (23, 10), (46, 14), (12, 17), (31, 15), (39, 18)]
+    dots = "".join(
+        f'<circle cx="{x*10+5}" cy="{y*10+5}" r="3.6" fill="#e7bf78"/>'
+        for x, y in highlighted
+    )
+    return (
+        '<div class="distribution">'
+        '<div class="plot-head"><strong><b>1,10%</b> berlabel fraud</strong>'
+        '<span>1 titik ≈ 1.000 pengajuan</span></div>'
+        '<svg viewBox="0 0 500 200" role="img" aria-label="Sekitar 11 dari 1.000 pengajuan berlabel fraud">'
+        '<defs><pattern id="baf-grid" patternUnits="userSpaceOnUse" width="10" height="10">'
+        '<circle cx="5" cy="5" r="2.1" fill="#626971"/></pattern></defs>'
+        f'<rect width="500" height="200" fill="url(#baf-grid)"/>{dots}</svg>'
+        '<div class="plot-key"><span>11.029 fraud</span><span>988.971 bukan fraud</span></div></div>'
+    )
+
+
 def editorial_hero(meta: dict, test: pd.DataFrame):
     recommended = meta["recommended_model"]
     model_result = test_row(test, recommended, "Tuned validation")
+    score = f"{model_result['F1-score']:.2%}".replace(".", ",")
     with st.container(key="hero_section"):
-        left, right = st.columns([1.12, 1], gap="large")
+        left, right = st.columns([1.08, 1], gap="large")
         with left:
             st.markdown(
-                dedent("""
-                <section class="hero-copy">
-                  <div class="hero-kicker">UAP Machine Learning · Bank Account Fraud</div>
-                  <h1>Deteksi fraud<br>rekening bank.</h1>
-                  <p>Eksplorasi deteksi fraud pembukaan rekening bank dengan Feedforward Neural Network dan XGBoost, pada dataset Bank Account Fraud.</p>
-                </section>
-                """).strip(),
+                '<div class="hero-copy"><h1>Risiko <em>fraud</em> pada<br>pembukaan rekening</h1>'
+                '<p>Bandingkan cara FNN dan XGBoost mengenali pengajuan mencurigakan pada dataset Bank Account Fraud.</p></div>',
                 unsafe_allow_html=True,
             )
-            ui_button("Mulai simulasi prediksi", icon=":material/play_arrow:", type="primary", key="hero_predict",
-                      on_click=navigate_to, args=("Prediksi",))
-            st.markdown('<p class="hero-note">Prototipe penelitian akademik · Bukan keputusan perbankan nyata.</p>',
+            ui_button("Coba prediksi", icon=":material/arrow_forward:", type="primary",
+                      key="hero_predict", on_click=navigate_to, args=("Prediksi",))
+            st.markdown('<p class="hero-note">Simulasi akademik. Jangan gunakan untuk keputusan perbankan.</p>',
                         unsafe_allow_html=True)
         with right:
-            st.markdown(
-                dedent("""
-                <div class="card-scene">
-                  <div class="risk-panel">
-                    <div class="card-top"><strong><span class="ui-material" aria-hidden="true">donut_small</span> Distribusi label</strong><small>Bank Account Fraud</small></div>
-                    <div class="card-data">
-                      <div class="fraud-ring" role="img" aria-label="1,1029 persen fraud dan 98,8971 persen bukan fraud">
-                        <div class="ring-copy" aria-hidden="true"><div class="card-rate">1,10%</div><div class="card-rate-label">Data berlabel fraud</div></div>
-                      </div>
-                    </div>
-                    <div class="card-distribution">
-                      <div class="legend-item is-risk"><div><strong>11.029</strong><small>Fraud</small></div></div>
-                      <div class="legend-item"><div><strong>988.971</strong><small>Bukan fraud</small></div></div>
-                    </div>
-                    <div class="model-chip"><strong><span class="ui-material" aria-hidden="true">hub</span> FNN × XGBoost</strong><small>Perbandingan model terlatih</small></div>
-                  </div>
-                </div>
-                """).strip(),
-                unsafe_allow_html=True,
-            )
+            st.markdown(distribution_plot(), unsafe_allow_html=True)
     st.markdown(
-        dedent(f"""
-        <div class="stat-strip">
-          <div><span class="kpi-icon ui-material" aria-hidden="true">database</span><strong>1.000.000</strong><span>Data penelitian</span></div>
-          <div><span class="kpi-icon ui-material" aria-hidden="true">dataset</span><strong>31</strong><span>Fitur masukan</span></div>
-          <div><span class="kpi-icon ui-material" aria-hidden="true">science</span><strong>{test["Model"].nunique()}</strong><span>Skenario pengujian</span></div>
-          <div><span class="kpi-icon ui-material" aria-hidden="true">workspace_premium</span><strong>{model_result['F1-score']:.2%}</strong><span>F1 testing (tuned) · {recommended}</span></div>
-        </div>
-        """).strip(),
+        f'<div class="stat-strip">'
+        '<div><span>Total pengajuan</span><strong>1.000.000</strong></div>'
+        '<div><span>Fitur masukan</span><strong>31</strong></div>'
+        f'<div><span>Skenario uji</span><strong>{test["Model"].nunique()}</strong></div>'
+        f'<div><span>F1 uji · {escape(recommended)}</span><strong>{score}</strong></div></div>',
         unsafe_allow_html=True,
     )
-
 
 
 @st.cache_data
@@ -548,18 +488,18 @@ def test_row(test: pd.DataFrame, model_name: str, mode: str) -> pd.Series:
 
 
 def chart_style(chart, height: int):
-    return (chart.properties(height=height, background="transparent", padding={"left": 16, "right": 12, "top": 8, "bottom": 8})
+    return (chart.properties(height=height, background="transparent", padding={"left": 2, "right": 6, "top": 8, "bottom": 8})
             .configure_view(stroke=None)
-            .configure_axis(labelFont="Arial, sans-serif", titleFont="Arial, sans-serif",
+            .configure_axis(labelFont="Source Sans Pro, sans-serif", titleFont="Source Sans Pro, sans-serif",
                             labelColor=CHART_MUTED, titleColor=CHART_INK,
                             labelFontSize=12, titleFontSize=12, titleFontWeight=500,
                             labelPadding=8, titlePadding=12, domain=False,
-                            ticks=False, gridColor=CHART_GUIDE, gridDash=[2, 5], gridOpacity=.75)
-            .configure_legend(labelFont="Arial, sans-serif", labelColor=CHART_INK,
-                              labelFontSize=11, labelLimit=180, symbolType="circle",
+                            ticks=False, gridColor=CHART_GUIDE, gridOpacity=.68, tickCount=5)
+            .configure_legend(labelFont="Source Sans Pro, sans-serif", labelColor=CHART_INK,
+                              labelFontSize=11, labelLimit=162, symbolType="circle",
                               symbolSize=95, padding=8, rowPadding=5)
-            .configure_scale(bandPaddingInner=.15, bandPaddingOuter=.12)
-            .configure_text(font="Arial, sans-serif", fontSize=12, color=CHART_INK))
+            .configure_scale(bandPaddingInner=.045, bandPaddingOuter=.03)
+            .configure_text(font="Source Sans Pro, sans-serif", fontSize=12, color=CHART_INK))
 
 
 def show_chart(chart, height: int):
@@ -576,44 +516,47 @@ def show_comparison(test: pd.DataFrame, mode: str):
     left, right = st.columns([1.12, 1])
     with left:
         metric = st.selectbox(
-            "Metrik yang dibandingkan", ["F1-score", "Recall", "Precision", "AP"], key="main_metric"
+            "Metrik utama", ["F1-score", "Recall", "Precision", "AP"], key="main_metric"
         )
         values = selected[["Model", "Skenario", metric]].rename(columns={metric: "Nilai"})
         values["Skor"] = values["Nilai"] * 100
-        values["Label"] = values["Skor"].map(lambda x: f"{x:.2f}%")
-        upper = max(5.0, float(values["Skor"].max()) * 1.24)
+        values["Label"] = values["Skor"].map(lambda x: f"{x:.2f}%".replace(".", ","))
+        upper = max(5.0, float(values["Skor"].max()) * 1.34)
         base = alt.Chart(values).encode(
-            y=alt.Y("Skenario:N", sort=MODEL_ORDER, title=None, axis=alt.Axis(labelLimit=125)),
+            y=alt.Y("Skenario:N", sort=MODEL_ORDER, title=None, axis=alt.Axis(labelLimit=106)),
             x=alt.X("Skor:Q", title=f"{metric} (%)", scale=alt.Scale(domain=[0, upper])),
             tooltip=["Model:N", alt.Tooltip("Skor:Q", title=metric + " (%)", format=".2f")]
         )
-        bars = base.mark_bar(cornerRadiusEnd=7, size=25).encode(
+        bars = base.mark_bar(cornerRadiusEnd=2, size=18).encode(
             color=alt.Color("Skenario:N", scale=alt.Scale(domain=MODEL_ORDER, range=CHART_COLORS), legend=None)
         )
-        labels = base.mark_text(align="left", dx=7, fontSize=12, fontWeight=600, color=CHART_INK).encode(text="Label:N")
-        show_chart(bars + labels, 260)
+        labels = base.mark_text(align="left", dx=5, fontSize=12, fontWeight=600, color=CHART_INK).encode(text="Label:N")
+        show_chart(bars + labels, 215)
     with right:
-        st.markdown(":material/grid_view: **Ringkasan metrik**")
+        st.markdown("**Ringkasan metrik (%)**")
         heat = selected.melt(
             id_vars=["Model", "Skenario"], value_vars=COMPARE_METRICS,
             var_name="Metrik", value_name="Nilai"
         )
         heat["Skor"] = heat["Nilai"] * 100
-        heat["Label"] = heat["Skor"].map(lambda x: f"{x:.1f}")
+        heat["Label"] = heat["Skor"].map(lambda x: f"{x:.1f}".replace(".", ","))
         base = alt.Chart(heat).encode(
-            x=alt.X("Metrik:N", sort=COMPARE_METRICS, title=None, axis=alt.Axis(labelAngle=0)),
+            x=alt.X("Metrik:N", sort=COMPARE_METRICS, title=None, axis=alt.Axis(labelAngle=0, labelFontSize=11, labelOverlap=False, orient="top")),
             y=alt.Y("Skenario:N", sort=MODEL_ORDER, title=None, axis=alt.Axis(labelLimit=110)),
             tooltip=["Model:N", "Metrik:N", alt.Tooltip("Skor:Q", format=".2f", title="Skor (%)")]
         )
-        rect = base.mark_rect(cornerRadius=8, stroke="#171510", strokeWidth=3).encode(
-            color=alt.Color("Skor:Q", scale=alt.Scale(domain=[0, 100], range=["#29241C", CHART_GOLD]), legend=None)
+        rect = base.mark_rect(cornerRadius=3, stroke="#101112", strokeWidth=3).encode(
+            color=alt.Color("Skor:Q", scale=alt.Scale(
+                domain=[0, 15, 25, 35, 100], interpolate="rgb",
+                range=["#1B1D20", "#383631", "#705936", "#CCA35D", "#FFE3A1"]
+            ), legend=None)
         )
         text = base.mark_text(fontSize=12, fontWeight=600).encode(
             text="Label:N",
-            color=alt.condition("datum.Skor >= 61", alt.value("#15130F"), alt.value("#FAF5EA"))
+            color=alt.condition("datum.Skor >= 30", alt.value("#17140F"), alt.value("#FAF5EA"))
         )
-        show_chart(rect + text, 260)
-        st.caption("Angka dalam persen. Warna emas lebih terang menunjukkan skor lebih tinggi.")
+        show_chart(rect + text, 256)
+        st.caption("Warna lebih terang menunjukkan skor lebih tinggi.")
     with st.expander("Lihat tabel evaluasi lengkap"):
         table = selected[["Model", "Threshold", *METRICS]].copy()
         for metric in METRICS:
@@ -635,11 +578,11 @@ def matrix_graph(frame: pd.DataFrame, x_title: str, y_title: str, order: list[st
         tooltip=["Baris:N", "Kolom:N", alt.Tooltip("Jumlah:Q", format=",d"),
                  alt.Tooltip("Share:Q", title="Persentase (%)", format=".2f")]
     )
-    rectangle = base.mark_rect(cornerRadius=12, stroke="#171510", strokeWidth=4).encode(
-        color=alt.Color("Share:Q", scale=alt.Scale(domain=[0, 100], range=["#29241C", CHART_GOLD]), legend=None)
+    rectangle = base.mark_rect(cornerRadius=4, stroke="#101112", strokeWidth=4).encode(
+        color=alt.Color("Share:Q", scale=alt.Scale(domain=[0, 100], range=["#22262B", CHART_GOLD], interpolate="rgb"), legend=None)
     )
-    label_color = alt.condition("datum.Share >= 61", alt.value("#15130F"), alt.value("#FAF5EA"))
-    counts = base.mark_text(fontSize=23, fontWeight=600, dy=-10).encode(text="Jumlah label:N", color=label_color)
+    label_color = alt.condition("datum.Share >= 56", alt.value("#17140F"), alt.value("#FAF5EA"))
+    counts = base.mark_text(fontSize=20, fontWeight=600, dy=-10).encode(text="Jumlah label:N", color=label_color)
     shares = base.mark_text(fontSize=12, dy=15).encode(text="Share label:N", color=label_color)
     show_chart(rectangle + counts + shares, 208)
 
@@ -685,15 +628,15 @@ def show_weight_effect(test: pd.DataFrame):
         y=alt.Y("Model:N", sort=["FNN", "XGBoost"], title=None),
         tooltip=["Model:N", "Metrik:N", alt.Tooltip("Delta:Q", title="Selisih (poin persentase)", format="+.2f")]
     )
-    rect = base.mark_rect(cornerRadius=8, stroke="#171510", strokeWidth=3).encode(
+    rect = base.mark_rect(cornerRadius=3, stroke="#101112", strokeWidth=3).encode(
         color=alt.Color(
-            "Delta:Q", scale=alt.Scale(domain=[-span, 0, span], range=[CHART_RISK, "#302A20", CHART_GOLD]),
+            "Delta:Q", scale=alt.Scale(domain=[-span, 0, span], interpolate="rgb", range=[CHART_RISK, "#232529", CHART_GOLD]),
             legend=None
         )
     )
     text = base.mark_text(fontSize=13, fontWeight=600).encode(
         text="Label:N",
-        color=alt.condition(f"abs(datum.Delta) >= {span * .58}", alt.value("#15130F"), alt.value("#FAF5EA"))
+        color=alt.condition(f"abs(datum.Delta) >= {span * .58}", alt.value("#17140F"), alt.value("#FAF5EA"))
     )
     show_chart(rect + text, 158)
     st.caption("Weighted dikurangi baseline dari empat eksperimen historis, pada threshold 0,5. XGBoost tuned tidak disertakan pada perbandingan khusus efek bobot ini.")
@@ -706,14 +649,14 @@ def show_threshold_effect(test: pd.DataFrame):
     data["Mode"] = data["Threshold mode"].map({"Default 0.5": "Default 0,5", "Tuned validation": "Tuned"})
     data["Skor"] = data[metric] * 100
     base = alt.Chart(data).encode(
-        y=alt.Y("Skenario:N", sort=MODEL_ORDER, title=None, axis=alt.Axis(labelLimit=125)),
+        y=alt.Y("Skenario:N", sort=MODEL_ORDER, title=None, axis=alt.Axis(labelLimit=106)),
         yOffset=alt.YOffset("Mode:N", sort=["Default 0,5", "Tuned"]),
         x=alt.X("Skor:Q", title=f"{metric} (%)", scale=alt.Scale(domain=[0, max(5.0, float(data["Skor"].max()) * 1.25)])),
         color=alt.Color("Mode:N", scale=alt.Scale(domain=["Default 0,5", "Tuned"], range=[CHART_NEUTRAL, CHART_GOLD]),
                         legend=alt.Legend(title=None, orient="bottom")),
         tooltip=["Model:N", "Mode:N", alt.Tooltip("Skor:Q", format=".2f")]
     )
-    bars = base.mark_bar(cornerRadiusEnd=5, size=13)
+    bars = base.mark_bar(cornerRadiusEnd=2, size=13)
     labels = base.mark_text(align="left", dx=5, fontSize=10, fontWeight=500).encode(
         text=alt.Text("Skor:Q", format=".1f"), color=alt.value(CHART_INK))
     show_chart(bars + labels, 290)
@@ -776,19 +719,19 @@ def show_feature_importance(meta: dict):
     left, right = st.columns([1.65, 1])
     with left:
         base = alt.Chart(top).encode(
-            y=alt.Y("Nama:N", title=None, sort="-x", axis=alt.Axis(labelLimit=155)),
+            y=alt.Y("Nama:N", title=None, sort="-x", axis=alt.Axis(labelLimit=135)),
             x=alt.X("Porsi gain:Q", title="Porsi total gain (%)",
-                    scale=alt.Scale(domain=[0, max(5, float(top["Porsi gain"].max()) * 1.2)])),
+                    scale=alt.Scale(domain=[0, max(5, float(top["Porsi gain"].max()) * 1.4)])),
             tooltip=["Fitur:N", alt.Tooltip("Porsi gain:Q", format=".3f", title="Porsi total gain (%)")]
         )
         stems = base.mark_rule(color="#A48650", strokeWidth=4).encode(x2=alt.datum(0))
         points = base.mark_point(filled=True, color=CHART_GOLD, size=115,
-                                 stroke="#171510", strokeWidth=1.2, opacity=1)
+                                 stroke="#101112", strokeWidth=1.2, opacity=1)
         label = base.mark_text(align="left", dx=12, color=CHART_INK,
                                fontSize=12, fontWeight=600).encode(text="Label:N")
         show_chart(stems + points + label, 310)
     with right:
-        st.markdown(":material/info: **Cara membaca grafik**")
+        st.markdown("**Cara membaca grafik**")
         st.write(
             f"Menampilkan 10 fitur teratas berdasarkan total split gain pada {tree_count} pohon "
             "yang dipakai untuk inferensi. Fitur hasil one-hot encoding digabung kembali ke fitur aslinya."
@@ -802,19 +745,22 @@ def show_feature_importance(meta: dict):
 def dashboard(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
     editorial_hero(meta, test)
 
-    with st.container(border=True):
-        ui_subheader("Perbandingan hasil testing", icon=":material/monitoring:")
-        mode = st.radio(
-            "Threshold evaluasi",
-            ["Tuned validation", "Default 0.5"],
-            horizontal=True,
-            format_func=lambda value: "Threshold hasil validation" if value == "Tuned validation" else "Threshold default 0,5"
-        )
-        st.caption("Empat skenario eksperimen awal dan XGBoost tuned. FNN class weight serta XGBoost tuned adalah dua artefak aktif di web.")
+    with st.container(key="analysis"):
+        with st.container(key="analysis_head"):
+            heading, control = st.columns([1, 1.12])
+            with heading:
+                ui_subheader("Perbandingan model", icon=":material/monitoring:")
+            with control:
+                mode = st.radio(
+                    "Threshold evaluasi", ["Tuned validation", "Default 0.5"],
+                    key="mode_control", horizontal=True, label_visibility="collapsed",
+                    format_func=lambda value: "Threshold validasi" if value == "Tuned validation" else "Default 0,5"
+                )
+        st.caption("Hasil pada data uji. Simulasi memakai FNN class weight dan XGBoost tuned.")
         show_comparison(test, mode)
 
-    with st.container(border=True):
-        ui_subheader("Confusion matrix kedua model", icon=":material/grid_view:")
+    with st.container(key="matrices"):
+        ui_subheader("Confusion matrix", icon=":material/grid_view:")
         left, right = st.columns(2)
         for col, key in [(left, "fnn"), (right, "xgboost")]:
             with col:
@@ -825,20 +771,20 @@ def dashboard(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
                 show_confusion_matrix(row)
         st.caption("0 = bukan fraud; 1 = fraud. Persentase setiap sel dihitung terhadap jumlah kelas aktual pada baris tersebut.")
 
-    with st.container(border=True):
-        ui_subheader("Analisis imbalance", icon=":material/balance:")
+    with st.container(key="weights"):
+        ui_subheader("Pengaruh ketimpangan kelas", icon=":material/balance:")
         left, right = st.columns([1, 1.15])
         with left:
-            st.markdown(":material/balance: **Efek class weight / scale pos weight**")
+            st.markdown("**Pembobotan kelas**")
             show_weight_effect(test)
         with right:
-            st.markdown(":material/tune: **Efek threshold tuning**")
+            st.markdown("**Penyesuaian threshold**")
             show_threshold_effect(test)
 
-    with st.container(border=True):
+    with st.container(key="features"):
         show_feature_importance(meta)
 
-    with st.container(border=True):
+    with st.container(key="conclusion"):
         ui_subheader("Kesimpulan eksperimen", icon=":material/fact_check:")
         recommended = meta["recommended_model"]
         val_row = validation.loc[validation["Model"] == recommended].iloc[0]
@@ -862,8 +808,8 @@ def dashboard(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
 
 
     if "XGBoost tuned" in set(test["Model"]):
-        with st.container(border=True):
-            ui_subheader("XGBoost sebelum dan sesudah hyperparameter tuning", icon=":material/tune:")
+        with st.container(key="tuned"):
+            ui_subheader("Dampak hyperparameter tuning pada XGBoost", icon=":material/tune:")
             previous = test_row(test, "XGBoost baseline", "Tuned validation")
             tuned = test_row(test, "XGBoost tuned", "Tuned validation")
             a, b, c = st.columns(3)
@@ -982,20 +928,20 @@ def show_local_xai(features: pd.DataFrame, result: pd.DataFrame, meta: dict, sig
         top["Nama"] = top["Fitur"].str.replace("_", " ", regex=False)
         base = alt.Chart(top).encode(
             y=alt.Y("Nama:N", sort=top["Nama"].tolist(), title=None,
-                    axis=alt.Axis(labelLimit=155)),
+                    axis=alt.Axis(labelLimit=135)),
             x=alt.X("SHAP:Q", title="Kontribusi SHAP (log-odds)",
-                    scale=alt.Scale(domain=[min(0, float(top["SHAP"].min())) - max(.02, float(top["SHAP"].abs().max()) * .21),
-                                            max(0, float(top["SHAP"].max())) + max(.02, float(top["SHAP"].abs().max()) * .21)])),
+                    scale=alt.Scale(domain=[min(0, float(top["SHAP"].min())) - max(.02, float(top["SHAP"].abs().max()) * .48),
+                                            max(0, float(top["SHAP"].max())) + max(.02, float(top["SHAP"].abs().max()) * .48)])),
             color=alt.Color("Arah:N",
                             scale=alt.Scale(
                                 domain=["Mendorong skor fraud", "Menurunkan skor fraud", "Netral"],
                                 range=[CHART_RISK, CHART_GOLD, CHART_NEUTRAL]),
-                            legend=alt.Legend(title=None, orient="bottom")),
+                            legend=alt.Legend(title=None, orient="bottom", columns=1)),
             tooltip=["Fitur:N", "Nilai input:N", alt.Tooltip("SHAP:Q", format="+.5f"), "Arah:N"],
         )
         zero_line = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(
             color="#C7BDAA", strokeDash=[4, 3], opacity=.8).encode(x=alt.X("zero:Q", title=None))
-        bars = base.mark_bar(size=19, cornerRadiusEnd=6)
+        bars = base.mark_bar(size=19, cornerRadiusEnd=2)
         positive = base.transform_filter("datum.SHAP >= 0").mark_text(
             align="left", dx=6, fontSize=11, fontWeight=500).encode(
                 text=alt.Text("SHAP:Q", format="+.3f"), color=alt.value(CHART_INK))
@@ -1046,26 +992,36 @@ def show_labeled_input_metrics(result: pd.DataFrame):
 
 
 def prediction_page(meta: dict):
-    page_heading("Prediksi dua model.", "Bandingkan hasil FNN dan XGBoost pada data yang sama.")
-    st.caption("Gunakan data akademik yang diizinkan; jangan unggah data pribadi atau rekening nyata.")
+    page_heading("Simulasi prediksi", "Bandingkan hasil FNN dan XGBoost pada data yang sama.")
+    st.caption("Hanya gunakan data akademik yang diizinkan. Jangan unggah data pribadi atau rekening nyata.")
 
-    a, b = st.columns(2)
-    a.markdown(f"**{meta['fnn']['variant']}**")
-    a.caption(f"Threshold validation: {float(meta['fnn']['threshold']):.5f}")
-    b.markdown(f"**{meta['xgboost']['variant']}**")
-    b.caption(f"Threshold validation: {float(meta['xgboost']['threshold']):.5f}")
-    if meta["xgboost"]["variant"] == "XGBoost tuned":
-        params = meta["xgboost"]["hyperparameters"]
-        b.caption(f"Hasil tuning · depth {params['max_depth']} · learning rate {params['learning_rate']} · {meta['xgboost']['best_iteration']+1} boosting rounds")
-    st.caption("Prediksi menggunakan kedua model terlatih aktif, dengan masing-masing threshold dari validation. Semua skenario evaluasi dapat dilihat pada halaman Perbandingan.")
-    st.divider()
+    with st.container(key="active_models"):
+        a, b = st.columns(2)
+        for col, key in [(a, "fnn"), (b, "xgboost")]:
+            model = meta[key]
+            col.markdown(
+                f'<div class="model-readout"><strong>{escape(model["variant"])}</strong>'
+                f'<span>Threshold validasi <b>{float(model["threshold"]):.5f}</b></span></div>',
+                unsafe_allow_html=True,
+            )
+        if meta["xgboost"]["variant"] == "XGBoost tuned":
+            params = meta["xgboost"]["hyperparameters"]
+            b.caption(f"XGBoost · depth {params['max_depth']} · learning rate {params['learning_rate']} · {meta['xgboost']['best_iteration']+1} boosting rounds")
 
-    source = st.radio("Sumber data", ["Edit tabel langsung", "Upload CSV"], horizontal=True,
-                      key="prediction_source")
+    with st.container(key="source_tools"):
+        sources, download = st.columns([2, 1])
+        with sources:
+            source = st.radio("Sumber data", ["Edit tabel langsung", "Upload CSV"],
+                              horizontal=True, key="prediction_source")
+        with download:
+            ui_download_button(
+                "Unduh contoh CSV", data=DEMO_CSV.encode("utf-8"),
+                icon=":material/download:", file_name="contoh_baf.csv", mime="text/csv"
+            )
     seed_raw = None
     if source == "Edit tabel langsung":
         seed_raw = DEMO_CSV.encode("utf-8")
-        st.caption("Tabel diisi dengan 12 baris contoh dari Base.csv. Ubah nilai fitur, tambahkan baris, atau hapus baris sesuai kebutuhan. Contoh ini tidak mewakili prevalensi fraud asli.")
+        st.caption("Mulai dengan 12 contoh dari Base.csv. Proporsi fraud pada contoh ini berbeda dari dataset lengkap.")
     else:
         uploaded = st.file_uploader(
             "Pilih CSV dengan 31 fitur (fraud_bool opsional)", type=["csv"],
@@ -1073,10 +1029,6 @@ def prediction_page(meta: dict):
         )
         if uploaded is not None:
             seed_raw = uploaded.getvalue()
-    ui_download_button(
-        "Unduh contoh format CSV", data=DEMO_CSV.encode("utf-8"),
-        icon=":material/download:", file_name="contoh_baf.csv", mime="text/csv"
-    )
     if seed_raw is None:
         st.caption("Pilih file untuk memulai prediksi.")
         return
@@ -1095,13 +1047,13 @@ def prediction_page(meta: dict):
     revision = int(st.session_state.get("editor_revision", 0))
     editor_key = f"prediction_editor_{source}_{seed_hash}_{revision}"
 
-    with st.container(border=True):
+    with st.container(key="input_grid"):
         heading, action = st.columns([3, 1])
         with heading:
             ui_subheader("Tabel input prediksi", icon=":material/table_chart:")
         with action:
             ui_button("Reset tabel", icon=":material/refresh:", key="reset_prediction_editor", on_click=reset_prediction_editor)
-        st.caption("Klik dua kali pada sel untuk mengedit. Geser tabel ke kanan untuk melihat seluruh 31 fitur. Gunakan kontrol + atau pemilihan baris untuk menambah/menghapus data.")
+        st.caption("Klik dua kali untuk mengedit sel. Geser ke kanan untuk melihat 31 fitur. Tekan + untuk menambah baris atau pilih baris untuk menghapusnya.")
         edited = st.data_editor(
             original.reset_index(drop=True),
             key=editor_key,
@@ -1261,15 +1213,15 @@ def show_tuning_experiment(meta: dict):
         graph["AP (%)"] = graph["AP validation"] * 100
         graph["Status"] = np.where(graph["Candidate"] == best["Candidate"], "Terpilih", "Kandidat lain")
         base = alt.Chart(graph).encode(
-            y=alt.Y("Candidate:N", sort=graph["Candidate"].tolist(), title=None, axis=alt.Axis(labelLimit=190)),
-            x=alt.X("AP (%):Q", title="Average Precision validation (%)", scale=alt.Scale(domain=[0, max(1.0, float(graph["AP (%)"].max()) * 1.23)])),
+            y=alt.Y("Candidate:N", sort=graph["Candidate"].tolist(), title=None, axis=alt.Axis(labelLimit=126)),
+            x=alt.X("AP (%):Q", title="Average Precision validation (%)", scale=alt.Scale(domain=[0, max(1.0, float(graph["AP (%)"].max()) * 1.36)])),
             color=alt.Color("Status:N", scale=alt.Scale(domain=["Terpilih", "Kandidat lain"], range=[CHART_GOLD, CHART_NEUTRAL]), legend=None),
             tooltip=["Candidate:N", alt.Tooltip("AP (%):Q", format=".2f"),
                      alt.Tooltip("max_depth:Q"), alt.Tooltip("learning_rate:Q", format=".3f"),
                      alt.Tooltip("min_child_weight:Q"), alt.Tooltip("reg_lambda:Q")],
         )
-        bars = base.mark_bar(size=24, cornerRadiusEnd=7)
-        labels = base.mark_text(align="left", dx=7, fontSize=12, fontWeight=600).encode(
+        bars = base.mark_bar(size=24, cornerRadiusEnd=2)
+        labels = base.mark_text(align="left", dx=5, fontSize=12, fontWeight=600).encode(
             text=alt.Text("AP (%):Q", format=".2f"), color=alt.value(CHART_INK))
         show_chart(bars + labels, 180)
         a, b, c = st.columns(3)
@@ -1291,12 +1243,15 @@ def show_tuning_experiment(meta: dict):
 
 
 def experiment_page(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
-    page_heading("Metodologi penelitian.", "Dataset, strategi pembobotan, dan validasi model.")
-    a, b, c = st.columns(3)
-    a.metric("Total dataset", "1.000.000")
-    b.metric("Bukan fraud", "988.971")
-    c.metric("Fraud", "11.029")
-    st.caption("Distribusi data asli: 98,8971% bukan fraud dan 1,1029% fraud (rasio 89,67 : 1).")
+    page_heading("Metodologi penelitian", "Dataset, strategi pembobotan, dan validasi model.")
+    with st.container(key="study_stats"):
+        st.markdown(
+            '<dl class="study-list"><div><dt>Total dataset</dt><dd>1.000.000</dd></div>'
+            '<div><dt>Bukan fraud</dt><dd>988.971</dd></div>'
+            '<div><dt>Fraud</dt><dd>11.029</dd></div></dl>',
+            unsafe_allow_html=True,
+        )
+        st.caption("Dari seluruh pengajuan, 98,8971% berlabel bukan fraud dan 1,1029% berlabel fraud. Rasionya 89,67 banding 1.")
     ui_subheader("Pembagian data", icon=":material/donut_small:")
     splits = pd.DataFrame([
         {"Split": "Training", "Data": 700000, "Fraud": 7720, "Proporsi": 70},
@@ -1312,8 +1267,8 @@ def experiment_page(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
                                                         range=[CHART_GOLD, CHART_NEUTRAL, "#B89458"]), legend=None),
             tooltip=["Split:N", "Data:Q", "Fraud:Q", "Proporsi:Q"]
         )
-        bars = base.mark_bar(size=26, cornerRadiusEnd=7)
-        labels = base.mark_text(align="left", dx=7, fontSize=12, fontWeight=600).encode(
+        bars = base.mark_bar(size=26, cornerRadiusEnd=2)
+        labels = base.mark_text(align="left", dx=5, fontSize=12, fontWeight=600).encode(
             text=alt.Text("Proporsi:Q", format=".0f"), color=alt.value(CHART_INK))
         show_chart(bars + labels, 180)
     with right:
@@ -1373,12 +1328,12 @@ def experiment_page(meta: dict, test: pd.DataFrame, validation: pd.DataFrame):
 
 
 def main():
-    st.set_page_config(page_title="Bank Fraud Detection — UAP ML", page_icon="🛡️", layout="wide")
+    st.set_page_config(page_title="Bank Fraud Detection — UAP ML", page_icon=":material/assured_workload:", layout="wide")
     st.markdown(STYLE, unsafe_allow_html=True)
-    brand, navigation = st.columns([1.05, 1.25])
+    brand, navigation = st.columns([1, 1.35])
     with brand:
         st.markdown(
-            '<div class="site-name"><span class="brand-mark" aria-hidden="true"></span><div>Bank Fraud Detection<small>UAP Machine Learning</small></div></div>',
+            '<div class="site-name"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Bank Fraud Detection</div>',
             unsafe_allow_html=True
         )
     with navigation:
